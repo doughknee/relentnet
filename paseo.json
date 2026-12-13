@@ -1,0 +1,27 @@
+{
+  "worktree": {
+    "setup": "npm ci"
+  },
+  "scripts": {
+    "marketing": {
+      "type": "service",
+      "command": "npm run dev -w @relentnet/marketing -- --port $PASEO_PORT"
+    },
+    "proposals": {
+      "type": "service",
+      "command": "npm run dev -w @relentnet/proposals"
+    },
+    "test": {
+      "command": "npm test"
+    },
+    "typecheck": {
+      "command": "npm run typecheck"
+    },
+    "lint": {
+      "command": "npm run lint"
+    },
+    "build": {
+      "command": "npm run build"
+    }
+  }
+}

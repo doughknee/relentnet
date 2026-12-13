@@ -1,0 +1,4 @@
+# Local environment files copied into new Paseo worktrees
+.env
+.env.local
+.env.*.local
