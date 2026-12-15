@@ -1,3 +1,4 @@
+import { outboundEvent } from '@/lib/umami'
 import { owns } from '@/data/founders'
 import { siteConfig } from '@/site.config'
 import { FOUNDED_MONTH, FOUNDED_YEAR, founders } from '@/routes/about'
@@ -8,6 +9,7 @@ const monoLabel =
 function LinkedInLink({ name, href }: { name: string; href: string }) {
   return (
     <a
+      {...outboundEvent('linkedin')}
       href={href}
       target="_blank"
       rel="noopener"

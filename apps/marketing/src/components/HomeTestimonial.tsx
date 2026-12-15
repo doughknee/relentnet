@@ -65,7 +65,12 @@ export function HomeTestimonial() {
               </span>
             </figcaption>
             <div className="mt-[22px] min-[1024px]:col-start-2 min-[1024px]:mt-6">
-              <CtaLink to={`/clients/${SLUG}`} variant="outline" arrow>
+              <CtaLink
+                ctaLocation="testimonial"
+                to={`/clients/${SLUG}`}
+                variant="outline"
+                arrow
+              >
                 Read Jason&rsquo;s full letter
               </CtaLink>
             </div>

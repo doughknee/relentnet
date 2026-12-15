@@ -14,13 +14,14 @@ vi.mock('@tanstack/react-router', async () => ({
     hash,
     children,
     className,
+    ...attributes
   }: {
     to: string
     hash?: string
     children: unknown
     className?: string
   }) => (
-    <a href={hash ? `${to}#${hash}` : to} className={className}>
+    <a {...attributes} href={hash ? `${to}#${hash}` : to} className={className}>
       {children as never}
     </a>
   ),
@@ -92,6 +93,35 @@ describe('phone links dial a clean number', () => {
 })
 
 describe('CtaLink', () => {
+  it('distinguishes primary actions, booking links and private contact links', () => {
+    render(
+      <>
+        <CtaLink to="/inquire" ctaLocation="hero">
+          Book a call
+        </CtaLink>
+        <CtaLink to="/inquire" hash="book" bookingLocation="mid-page">
+          Pick a time
+        </CtaLink>
+        <CtaLink href="mailto:x@example.org?body=private" ctaLocation="closing">
+          x@example.org
+        </CtaLink>
+      </>,
+    )
+    expect({ ...screen.getByText('Book a call').dataset }).toEqual({
+      umamiEvent: 'cta_click',
+      umamiEventLabel: 'Book a call',
+      umamiEventLocation: 'hero',
+    })
+    expect({ ...screen.getByText('Pick a time').dataset }).toEqual({
+      umamiEvent: 'booking_click',
+      umamiEventLocation: 'mid-page',
+    })
+    expect({ ...screen.getByText('x@example.org').dataset }).toEqual({
+      umamiEvent: 'outbound_click',
+      umamiEventTarget: 'email',
+    })
+  })
+
   it('carries the 44px target on routed and href links', () => {
     render(
       <>

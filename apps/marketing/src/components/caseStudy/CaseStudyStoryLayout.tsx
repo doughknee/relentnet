@@ -6,6 +6,7 @@ import { CaseStudyNarrative } from './CaseStudyNarrative'
 import { label } from './label'
 import type { ReactNode } from 'react'
 import type { CaseStudy } from '@/data/caseStudies'
+import { ctaEvent } from '@/lib/umami'
 import { CtaLink } from '@/components/CtaLink'
 import { Reveal } from '@/components/Reveal'
 
@@ -61,7 +62,7 @@ export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
             <p className="font-serif text-[26px] leading-8 text-ink-em">
               Where does your workflow slow down?
             </p>
-            <CtaLink to="/diagnostic" arrow>
+            <CtaLink ctaLocation="sidebar" to="/diagnostic" arrow>
               See the Diagnostic
             </CtaLink>
           </div>
@@ -84,6 +85,7 @@ export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
                 At a glance
               </h2>
               <Link
+                {...ctaEvent('See the Diagnostic', 'sidebar')}
                 to="/diagnostic"
                 className="lg:hidden chromatic-hover inline-flex min-h-[44px] items-center bg-gold text-gold-ink px-3.5 py-3 text-center text-xs leading-5 tracking-[0.1em] uppercase font-medium transition-all duration-300 hover:bg-ink-em hover:text-page"
               >

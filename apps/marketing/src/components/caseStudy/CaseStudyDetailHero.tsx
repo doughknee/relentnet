@@ -119,7 +119,13 @@ export function CaseStudyDetailHero({ study }: CaseStudyDetailHeroProps) {
               </figcaption>
             </figure>
             <div className="md:shrink-0">
-              <CtaLink href="#letter" variant="outline" arrow block>
+              <CtaLink
+                ctaLocation="hero"
+                href="#letter"
+                variant="outline"
+                arrow
+                block
+              >
                 Read the full letter
               </CtaLink>
             </div>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 
+import { bookingEvent, outboundEvent, trackEvent } from '@/lib/umami'
 import { siteConfig } from '@/site.config'
 
 /** The hq booking API, docs/booking-api.md. */
@@ -206,11 +207,15 @@ function Contact() {
   const { phone, email } = siteConfig.contact
   return (
     <>
-      <a href={phoneHref()} className={linkClass}>
+      <a {...outboundEvent('phone')} href={phoneHref()} className={linkClass}>
         {phone}
       </a>{' '}
       ·{' '}
-      <a href={`mailto:${email}`} className={linkClass}>
+      <a
+        {...outboundEvent('email')}
+        href={`mailto:${email}`}
+        className={linkClass}
+      >
         {email}
       </a>
     </>
@@ -224,7 +229,11 @@ function StaticFallback() {
     <div data-testid="booking-static">
       <h2 className="font-serif text-[28px] leading-tight">Book a call</h2>
       <p className="mt-4 text-base">
-        <a href={siteConfig.contact.booking.page} className={textLink}>
+        <a
+          {...bookingEvent('static')}
+          href={siteConfig.contact.booking.page}
+          className={textLink}
+        >
           Pick a time on our booking page &rarr;
         </a>
       </p>
@@ -244,13 +253,21 @@ function NoticeLine({ notice }: { notice: Notice }) {
         <>
           {' '}
           {notice.page && (
-            <a href={booking.page} className={textLink}>
+            <a
+              {...bookingEvent('notice')}
+              href={booking.page}
+              className={textLink}
+            >
               Book on our booking page
             </a>
           )}
           {notice.page && notice.email && ' or '}
           {notice.email && (
-            <a href={`mailto:${email}`} className={textLink}>
+            <a
+              {...outboundEvent('email')}
+              href={`mailto:${email}`}
+              className={textLink}
+            >
               email {email}
             </a>
           )}
@@ -286,6 +303,7 @@ function RetryCalendar({ message, label, onRetry }: RetryProps) {
           {label}
         </button>
         <a
+          {...bookingEvent('error')}
           href={siteConfig.contact.booking.page}
           className={`inline-flex items-center min-h-11 ${textLink}`}
         >
@@ -295,6 +313,7 @@ function RetryCalendar({ message, label, onRetry }: RetryProps) {
       <p className="mt-2 text-base text-ink-sub">
         Or email{' '}
         <a
+          {...outboundEvent('email')}
           href={`mailto:${siteConfig.contact.email}`}
           className={`inline-flex items-center min-h-11 ${textLink}`}
         >
@@ -521,6 +540,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
         setBooked(body)
         setBookedEmail(email)
         setStep('done')
+        void trackEvent('form_submit', { form: 'inquire' })
         return
       }
       const err = await readError(res)
@@ -623,12 +643,17 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
         </p>
         <div className="mt-6 flex flex-col gap-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-6">
           <a
+            {...outboundEvent('external')}
             href={booked.link}
             className={`chromatic-hover inline-flex justify-center bg-gold border border-gold px-[30px] py-[17px] text-xs uppercase tracking-[0.15em] font-medium text-gold-ink hover:bg-transparent hover:text-gold-text transition-all duration-300 ${focusRing}`}
           >
             Join the call
           </a>
-          <a href={booked.manageUrl} className={textLink}>
+          <a
+            {...outboundEvent('external')}
+            href={booked.manageUrl}
+            className={textLink}
+          >
             Change or cancel
           </a>
         </div>
@@ -743,6 +768,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
           {formNotice && <NoticeLine notice={formNotice} />}
           <button
             type="submit"
+            {...bookingEvent('submit')}
             disabled={isPosting}
             className={`chromatic-hover mt-5 flex w-full justify-center bg-gold border border-gold px-5 py-[17px] text-xs uppercase tracking-[0.15em] font-medium text-gold-ink transition-all duration-300 hover:bg-transparent hover:text-gold-text disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
           >
@@ -795,7 +821,11 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
           ) : days.length === 0 ? (
             <p className="py-4 text-base text-ink-sub">
               No times are open in the next three weeks.{' '}
-              <a href={siteConfig.contact.booking.page} className={textLink}>
+              <a
+                {...bookingEvent('no-slots')}
+                href={siteConfig.contact.booking.page}
+                className={textLink}
+              >
                 Check our booking page
               </a>{' '}
               or <Contact />.
@@ -843,6 +873,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
                   {activeDay.times.map((iso) => (
                     <button
                       key={iso}
+                      {...bookingEvent('time-slot')}
                       type="button"
                       aria-pressed={iso === picked}
                       onClick={() => {

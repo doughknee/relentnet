@@ -210,10 +210,15 @@ function ClientsIndex() {
           </Reveal>
           <Reveal delay={120}>
             <div className="flex flex-wrap gap-3.5">
-              <CtaLink to="/inquire" hash="book" arrow>
+              <CtaLink
+                bookingLocation="mid-page"
+                to="/inquire"
+                hash="book"
+                arrow
+              >
                 Book a call
               </CtaLink>
-              <CtaLink to="/process" variant="outline">
+              <CtaLink ctaLocation="mid-page" to="/process" variant="outline">
                 How we work
               </CtaLink>
             </div>
@@ -277,10 +282,10 @@ function ClientsIndex() {
           </Reveal>
           <Reveal delay={150}>
             <div className="flex flex-wrap justify-center gap-3.5">
-              <CtaLink to="/inquire" arrow>
+              <CtaLink ctaLocation="closing" to="/inquire" arrow>
                 Book a Diagnostic
               </CtaLink>
-              <CtaLink to="/process" variant="outline">
+              <CtaLink ctaLocation="closing" to="/process" variant="outline">
                 How we work
               </CtaLink>
             </div>

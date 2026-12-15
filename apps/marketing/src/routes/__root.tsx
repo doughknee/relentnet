@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import {
   HeadContent,
   Outlet,
@@ -17,6 +18,7 @@ import { Footer } from '@/components/Footer'
 import { NotFound } from '@/components/NotFound'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { seo } from '@/lib/seo'
+import { initUmami } from '@/lib/umami'
 import { siteConfig } from '@/site.config'
 
 import '../styles.css'
@@ -90,6 +92,8 @@ export const Route = createRootRoute({
 })
 
 function RootComponent() {
+  useEffect(initUmami, [])
+
   return (
     <RootDocument>
       <div className="min-h-screen bg-page page-grid text-ink font-sans selection:bg-gold selection:text-black">

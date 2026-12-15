@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BookingWidget, groupByDay } from '../BookingWidget'
+import * as umami from '@/lib/umami'
 import { siteConfig } from '@/site.config'
 
 const { api, page } = siteConfig.contact.booking
@@ -86,6 +87,7 @@ beforeEach(() => {
   siteConfig.contact.booking.handle = 'brandon-harris'
 })
 afterEach(() => {
+  vi.restoreAllMocks()
   // Put back only fetch: unstubAllGlobals would also drop the setup file's
   // IntersectionObserver and matchMedia stubs.
   vi.stubGlobal('fetch', realFetch)
@@ -212,6 +214,7 @@ describe('BookingWidget', () => {
   })
 
   it('disables the submit button while posting, so it cannot double submit', async () => {
+    const track = vi.spyOn(umami, 'trackEvent')
     let release: (r: Response) => void = () => {}
     const fn = mockApi({
       post: () => new Promise<Response>((r) => (release = r)) as never,
@@ -226,8 +229,21 @@ describe('BookingWidget', () => {
     expect(
       calls(fn, base).filter(([, i]) => i?.method === 'POST'),
     ).toHaveLength(1)
+    expect(track).not.toHaveBeenCalled()
     release(json(201, booked))
     await screen.findByTestId('booking-confirmation')
+    expect(track.mock.calls).toEqual([['form_submit', { form: 'inquire' }]])
+  })
+
+  it('does not count an invalid 201 as a submission', async () => {
+    const track = vi.spyOn(umami, 'trackEvent')
+    mockApi({ post: () => json(201, {}) })
+    const user = userEvent.setup()
+    renderWidget()
+    await pickFirstTime(user)
+    await fillAndSubmit(user)
+    await screen.findByRole('alert')
+    expect(track).not.toHaveBeenCalled()
   })
 
   it('409 taken shows the message, refetches that length and returns to the picker', async () => {

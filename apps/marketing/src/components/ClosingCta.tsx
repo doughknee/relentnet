@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { bookingEvent, outboundEvent } from '@/lib/umami'
 import { CtaLink } from '@/components/CtaLink'
 import { Reveal } from '@/components/Reveal'
 import { sectionInner, surfaces } from '@/components/SectionHead'
@@ -34,13 +35,18 @@ export function ClosingCta({ children, cta }: ClosingCtaProps) {
         </Reveal>
         <Reveal delay={150}>
           <div className="flex flex-col items-center gap-4">
-            <CtaLink to="/inquire" arrow>
+            <CtaLink ctaLocation="closing" to="/inquire" arrow>
               {cta}
             </CtaLink>
             <p className="text-base text-ink-muted">
               {booking.handle && (
                 <>
-                  <Link to="/inquire" hash="book" className={inlineLink}>
+                  <Link
+                    {...bookingEvent('closing')}
+                    to="/inquire"
+                    hash="book"
+                    className={inlineLink}
+                  >
                     Book a call
                   </Link>
                   {'. '}
@@ -48,6 +54,7 @@ export function ClosingCta({ children, cta }: ClosingCtaProps) {
               )}
               Prefer the phone? Call{' '}
               <a
+                {...outboundEvent('phone')}
                 href={`tel:${phoneFormatted.replace(/[^+\d]/g, '')}`}
                 className={inlineLink}
               >

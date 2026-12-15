@@ -253,10 +253,10 @@ function Process() {
               className="animate-fade-in-up mt-9 flex flex-wrap justify-center gap-3"
               style={{ animationDelay: '280ms' }}
             >
-              <CtaLink to="/inquire" arrow>
+              <CtaLink ctaLocation="hero" to="/inquire" arrow>
                 Start With a Diagnostic
               </CtaLink>
-              <CtaLink href="#engagements" variant="outline">
+              <CtaLink ctaLocation="hero" href="#engagements" variant="outline">
                 What it costs
               </CtaLink>
             </div>
