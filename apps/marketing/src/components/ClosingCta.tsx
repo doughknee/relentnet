@@ -5,6 +5,9 @@ import { Reveal } from '@/components/Reveal'
 import { sectionInner, surfaces } from '@/components/SectionHead'
 import { siteConfig } from '@/site.config'
 
+const inlineLink =
+  'inline-flex min-h-[44px] items-center text-ink-sub underline underline-offset-4 hover:text-gold-text'
+
 interface ClosingCtaProps {
   /** Heading. Wrap the italic gold tail in a span. */
   children: ReactNode
@@ -14,7 +17,7 @@ interface ClosingCtaProps {
 /** Tinted closing band: heading, the one button, the phone line, and a
  *  booking line that exists only while `contact.booking.handle` is set. */
 export function ClosingCta({ children, cta }: ClosingCtaProps) {
-  const { phone, booking } = siteConfig.contact
+  const { phone, phoneFormatted, booking } = siteConfig.contact
   return (
     <section className={`relative ${surfaces.tint}`}>
       <div
@@ -37,11 +40,7 @@ export function ClosingCta({ children, cta }: ClosingCtaProps) {
             <p className="text-base text-ink-muted">
               {booking.handle && (
                 <>
-                  <Link
-                    to="/inquire"
-                    hash="book"
-                    className="text-ink-sub underline underline-offset-4 hover:text-gold-text"
-                  >
+                  <Link to="/inquire" hash="book" className={inlineLink}>
                     Book a call
                   </Link>
                   {'. '}
@@ -49,8 +48,8 @@ export function ClosingCta({ children, cta }: ClosingCtaProps) {
               )}
               Prefer the phone? Call{' '}
               <a
-                href={`tel:${phone}`}
-                className="text-ink-sub underline underline-offset-4 hover:text-gold-text"
+                href={`tel:${phoneFormatted.replace(/[^+\d]/g, '')}`}
+                className={inlineLink}
               >
                 {phone}
               </a>

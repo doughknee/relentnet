@@ -36,11 +36,11 @@ function LegalDoc() {
   return (
     <div className="min-h-screen">
       {/* HEADER */}
-      <section className="pt-48 pb-12 px-6 md:px-20 relative z-10">
+      <section className="pt-28 md:pt-48 pb-12 px-6 md:px-20 relative z-10">
         <div className="max-w-4xl mx-auto">
           <Link
             to="/legal"
-            className="text-xs uppercase tracking-widest text-ink-muted hover:text-gold-text transition-colors mb-8 block"
+            className="mb-6 md:mb-1 inline-flex min-h-[44px] items-center text-xs uppercase tracking-widest text-ink-muted hover:text-gold-text transition-colors"
           >
             &larr; Back to Legal
           </Link>

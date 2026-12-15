@@ -65,7 +65,7 @@ export function CaseStudyCard(props: CaseStudyCardProps) {
       <Link
         to="/clients/$slug"
         params={{ slug: props.slug }}
-        className="text-sm font-medium uppercase tracking-[0.1em] text-gold-text hover:underline underline-offset-4"
+        className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium uppercase tracking-[0.1em] text-gold-text hover:underline underline-offset-4"
       >
         Read the case study <span aria-hidden="true">&rarr;</span>
         <span className="sr-only">: {props.name}</span>

@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 const base =
-  'chromatic-hover items-center gap-3 py-[17px] text-xs uppercase tracking-[0.15em] transition-all duration-300'
+  'chromatic-hover min-h-[44px] items-center gap-3 py-[17px] text-xs uppercase tracking-[0.15em] transition-all duration-300'
 
 /**
  * Inline sizes to its own label and never wraps, which is right when the

@@ -41,7 +41,11 @@ export function ClosingCtaPair() {
     <section className="relative z-10 px-6 md:px-12 py-20 md:py-28 border-t border-line-faint">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 max-w-7xl mx-auto">
         {TILES.map((tile, i) => (
-          <Reveal key={tile.headline} delay={i * 120} className="flex flex-col">
+          <Reveal
+            key={tile.headline}
+            delay={i * 120}
+            className="flex h-full flex-col"
+          >
             <h3 className="font-serif text-3xl md:text-4xl mb-4">
               {tile.headline}
             </h3>
@@ -50,10 +54,10 @@ export function ClosingCtaPair() {
             </p>
             <Link
               to={tile.to}
-              className="inline-flex items-center gap-2 text-sm uppercase tracking-widest text-gold-text hover:gap-3 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="mt-auto inline-flex min-h-[44px] items-center gap-2 text-sm uppercase tracking-widest text-gold-text hover:gap-3 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               {tile.label}
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Reveal>
         ))}

@@ -12,7 +12,8 @@ interface BookingBlockProps {
 const phoneHref = () =>
   `tel:${siteConfig.contact.phoneFormatted.replace(/[^+\d]/g, '')}`
 
-const linkClass = 'hover:text-gold-text transition-colors'
+const linkClass =
+  'inline-flex min-h-[44px] items-center hover:text-gold-text transition-colors'
 
 /** The contact details and the prefilled mailto, for when booking is off or
  *  hq says the page is not available. */

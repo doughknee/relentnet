@@ -31,7 +31,7 @@ export function CaseStudyDetailHero({ study }: CaseStudyDetailHeroProps) {
     <section className="relative z-10 px-6 md:px-12 pt-10 md:pt-[88px] pb-12 md:pb-[72px]">
       <div className="max-w-7xl mx-auto">
         <Reveal
-          className={`mb-6 md:mb-14 flex items-center justify-between gap-4 ${label}`}
+          className={`-mt-3.5 mb-2.5 md:mb-[42px] flex items-center justify-between gap-4 ${label}`}
         >
           <nav
             className="hidden md:block text-ink-muted"
@@ -39,7 +39,7 @@ export function CaseStudyDetailHero({ study }: CaseStudyDetailHeroProps) {
           >
             <Link
               to="/clients"
-              className="hover:text-gold-text transition-colors"
+              className={`inline-flex min-h-[44px] items-center hover:text-gold-text transition-colors`}
             >
               Clients
             </Link>
@@ -48,7 +48,7 @@ export function CaseStudyDetailHero({ study }: CaseStudyDetailHeroProps) {
           </nav>
           <Link
             to="/clients"
-            className="text-ink-sub md:text-ink-muted hover:text-gold-text transition-colors"
+            className="inline-flex min-h-[44px] items-center text-ink-sub md:text-ink-muted hover:text-gold-text transition-colors"
           >
             <span className="md:hidden" aria-hidden="true">
               ←{' '}

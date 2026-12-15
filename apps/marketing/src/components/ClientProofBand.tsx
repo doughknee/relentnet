@@ -65,7 +65,7 @@ export function ClientProofBand({
             <Link
               to="/clients/$slug"
               params={{ slug: SLUG }}
-              className="text-lg font-medium text-gold-text hover:underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center text-lg font-medium text-gold-text hover:underline underline-offset-4"
             >
               Read the Cambridge case study &rarr;
             </Link>

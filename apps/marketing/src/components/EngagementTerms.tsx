@@ -85,7 +85,7 @@ export function EngagementRow({ row, badge }: EngagementRowProps) {
     <div className="grid grid-cols-1 min-[1024px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,1.5fr)] gap-x-10 gap-y-3 border-b border-line py-7">
       <div className="flex flex-col items-start gap-2">
         <p className={monoLabel}>{row.step}</p>
-        <p className="font-serif text-[26px] leading-8 text-gold-text">
+        <p className="font-serif text-[26px] leading-8 text-gold-text tabular-nums">
           {row.price}
         </p>
         {badge && (
@@ -159,8 +159,8 @@ export function EngagementTerms({
               <p className="text-base text-ink-muted">
                 Questions on pricing? Call{' '}
                 <a
-                  href={`tel:${siteConfig.contact.phone}`}
-                  className="text-ink-sub underline underline-offset-4 hover:text-gold-text"
+                  href={`tel:${siteConfig.contact.phoneFormatted.replace(/[^+\d]/g, '')}`}
+                  className="inline-flex min-h-[44px] items-center text-ink-sub underline underline-offset-4 hover:text-gold-text"
                 >
                   {siteConfig.contact.phone}
                 </a>

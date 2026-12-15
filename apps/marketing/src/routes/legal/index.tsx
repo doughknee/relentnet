@@ -15,7 +15,7 @@ export const Route = createFileRoute('/legal/')({
 function LegalIndex() {
   return (
     <div className="min-h-screen">
-      <div className="pt-48 pb-20 px-6 md:px-20 relative z-10">
+      <div className="pt-28 md:pt-48 pb-12 md:pb-20 px-6 md:px-20 relative z-10">
         <div className="max-w-4xl mx-auto">
           <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.1] animate-fade-in-up opacity-0">
             Legal <span className="italic text-gold-text">Documentation.</span>
@@ -37,7 +37,7 @@ function LegalIndex() {
               key={doc.id}
               to="/legal/$docId"
               params={{ docId: doc.id }}
-              className="group block border border-line bg-line-faint p-8 hover:border-gold transition-colors duration-300 animate-fade-in-up opacity-0"
+              className="group block border border-line bg-line-faint p-6 md:p-8 hover:border-gold transition-colors duration-300 animate-fade-in-up opacity-0"
               style={{ animationDelay: `${300 + index * 100}ms` }}
             >
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

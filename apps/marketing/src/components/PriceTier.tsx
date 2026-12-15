@@ -35,23 +35,49 @@ export function PriceTier({ row, label, accent = false }: PriceTierProps) {
   return (
     <div
       data-testid="price-tier"
-      className="flex h-full flex-col border border-line bg-page"
+      className="relative row-span-2 grid grid-rows-subgrid gap-y-0 border border-line bg-page"
     >
-      {accent && <span aria-hidden="true" className="h-0.5 bg-gold" />}
-      <div className="flex flex-col gap-3 px-7 pt-7 pb-8">
+      {accent && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-0.5 bg-gold"
+        />
+      )}
+      <div className="flex flex-col gap-3 px-7 pt-7 pb-3">
         <p className={`${monoLabel} text-gold-text`}>{label}</p>
         <h3 className="font-serif text-[26px] leading-[30px] text-ink-em">
           {row.label}
         </h3>
         <p className="text-base leading-6 text-ink-sub">{row.sentence}</p>
-        <div className="flex flex-col gap-2.5 border-t border-line pt-5">
-          <p className="font-serif text-[44px] leading-[46px] text-gold-text">
-            {row.price}
-          </p>
-          <p className="text-base leading-6 text-ink-muted">{row.terms}</p>
-        </div>
+      </div>
+      {/* Its own subgrid row, so every card's price starts on one line. */}
+      <div
+        data-testid="price-tier-footer"
+        className="mx-7 mb-8 flex flex-col gap-2.5 border-t border-line pt-5"
+      >
+        <p className="font-serif text-[44px] leading-[46px] text-gold-text tabular-nums">
+          {row.price}
+        </p>
+        <p className="text-base leading-6 text-ink-muted">{row.terms}</p>
+        <Duration value={row.duration} />
       </div>
     </div>
+  )
+}
+
+/** The published "How long" line; renders nothing while no duration is set. */
+function Duration({ value }: { value?: string }) {
+  if (!value) return null
+  return (
+    <p
+      data-testid="price-duration"
+      className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
+    >
+      <span className={`${monoLabel} text-ink-muted`}>How long</span>
+      <span className="text-base leading-5 font-medium text-ink-em">
+        {value}
+      </span>
+    </p>
   )
 }
 
@@ -59,7 +85,7 @@ function DiagnosticLink() {
   return (
     <Link
       to="/diagnostic"
-      className={`${monoLabel} inline-flex items-center gap-2.5 text-gold-text transition-all hover:gap-4`}
+      className={`${monoLabel} inline-flex min-h-[44px] items-center gap-2.5 text-gold-text transition-all hover:gap-4`}
     >
       How the diagnostic works &rarr;
     </Link>
@@ -96,7 +122,11 @@ export function WhatItCosts() {
 
         <div className="mt-12 hidden min-[768px]:grid grid-cols-2 min-[1200px]:grid-cols-4 gap-5">
           {engagementRows.map((row, i) => (
-            <Reveal key={row.key} delay={i * 80} className="h-full">
+            <Reveal
+              key={row.key}
+              delay={i * 80}
+              className="row-span-2 grid grid-rows-subgrid gap-y-0"
+            >
               <PriceTier
                 row={row}
                 label={tierLabels[row.key]}
@@ -119,12 +149,13 @@ export function WhatItCosts() {
             >
               <p className="flex flex-wrap items-baseline justify-between gap-x-4 font-serif text-[26px] leading-[30px]">
                 <span className="text-ink-em">{row.label}</span>
-                <span className="text-gold-text">{row.price}</span>
+                <span className="text-gold-text tabular-nums">{row.price}</span>
               </p>
               <p className="text-base leading-6 text-ink-muted">{row.terms}</p>
+              <Duration value={row.duration} />
             </div>
           ))}
-          <div className="mt-5">
+          <div className="mt-3">
             <DiagnosticLink />
           </div>
         </div>

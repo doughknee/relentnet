@@ -35,7 +35,7 @@ export function PriceExampleRow({ example }: { example: PriceExample }) {
         >
           <span className={`${monoLabel} min-[1024px]:hidden`}>{f.label}</span>
           <span
-            className={`font-serif text-[26px] leading-8 ${
+            className={`font-serif text-[26px] leading-8 tabular-nums ${
               f.gold ? 'text-gold-text' : 'text-ink-em'
             }`}
           >

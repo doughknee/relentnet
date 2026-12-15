@@ -78,7 +78,7 @@ export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
               </h2>
               <Link
                 to="/diagnostic"
-                className="lg:hidden chromatic-hover bg-gold text-gold-ink px-3.5 py-3 text-center text-xs leading-5 tracking-[0.1em] uppercase font-medium transition-all duration-300 hover:bg-ink-em hover:text-page"
+                className="lg:hidden chromatic-hover inline-flex min-h-[44px] items-center bg-gold text-gold-ink px-3.5 py-3 text-center text-xs leading-5 tracking-[0.1em] uppercase font-medium transition-all duration-300 hover:bg-ink-em hover:text-page"
               >
                 Start a Diagnostic
               </Link>
