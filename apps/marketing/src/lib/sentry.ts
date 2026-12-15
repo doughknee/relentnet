@@ -1,32 +1,11 @@
 import * as Sentry from '@sentry/react'
 import { isNotFound, isRedirect } from '@tanstack/react-router'
 
-import type { ErrorEvent } from '@sentry/react'
+// One copy of the noise filter + privacy scrubber for every RelentNet app
+// (dependency-free file; the Docker build context includes apps/proposals).
+import { ignoreErrors, scrubEvent } from '../../../proposals/shared/sentry.ts'
+
 import type { HydrationOptions } from 'react-dom/client'
-
-// Benign browser noise: ResizeObserver's spec-mandated loop warning, and
-// View Transition aborts (viewport resize, hidden tab, superseded by a newer
-// navigation). None of them are bugs in our code.
-export const ignoreErrors: Array<RegExp> = [
-  /ResizeObserver loop/,
-  /view ?transition/i,
-  /Transition was (?:skipped|aborted)/,
-]
-
-// Inquiry-form addresses must never land in an event (error messages,
-// breadcrumbs, extra). The pattern can't match `"` or `\`, so masking the
-// serialized event keeps it valid JSON.
-const email = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g
-
-export function scrubEvent(event: ErrorEvent): ErrorEvent {
-  if (event.request) {
-    delete event.request.data
-    delete event.request.cookies
-  }
-  return JSON.parse(
-    JSON.stringify(event).replace(email, '[email]'),
-  ) as ErrorEvent
-}
 
 // No DSN at build time → no init and no hydrate options: the site runs as before.
 export function initClientSentry(

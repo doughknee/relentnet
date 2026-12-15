@@ -2,28 +2,34 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Sentry from '@sentry/react'
 import { notFound, redirect } from '@tanstack/react-router'
 
-import { ignoreErrors, initClientSentry, scrubEvent } from './sentry'
+import { ignoreErrors, scrubEvent } from '../../../proposals/shared/sentry.ts'
+import { initClientSentry } from './sentry'
 
-import type { ErrorEvent } from '@sentry/react'
-
+// Scrubbing and noise rules are tested with their source in
+// apps/proposals/shared/sentry.test.ts; this covers marketing's wiring.
 vi.mock('@sentry/react', () => ({
   init: vi.fn(),
   captureReactException: vi.fn(),
 }))
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.stubEnv('VITE_SENTRY_DSN', '')
+})
 
 describe('initClientSentry', () => {
   it('does nothing without a DSN', () => {
+    expect(initClientSentry()).toBeUndefined()
     expect(initClientSentry('')).toBeUndefined()
-    expect(initClientSentry(undefined)).toBeUndefined()
     expect(Sentry.init).not.toHaveBeenCalled()
   })
 
-  it('inits with privacy defaults and the marketing tag', () => {
-    initClientSentry('https://k@errors.example/1')
+  it('reads the build-time DSN and inits with privacy defaults and the marketing tag', () => {
+    vi.stubEnv('VITE_SENTRY_DSN', 'https://k@errors.example/1')
+    expect(initClientSentry()).toBeDefined()
     expect(Sentry.init).toHaveBeenCalledWith(
       expect.objectContaining({
+        dsn: 'https://k@errors.example/1',
         sendDefaultPii: false,
         tracesSampleRate: 0,
         initialScope: { tags: { app: 'marketing' } },
@@ -43,32 +49,5 @@ describe('initClientSentry', () => {
     const boom = new Error('boom')
     opts?.onCaughtError?.(boom, info)
     expect(Sentry.captureReactException).toHaveBeenCalledWith(boom, info)
-  })
-})
-
-describe('scrubEvent', () => {
-  it('masks emails and drops request bodies/cookies', () => {
-    const out = scrubEvent({
-      type: undefined,
-      message: 'submit failed for jane.doe@acme.io',
-      request: { url: 'https://relentnet.com/inquire', data: 'x', cookies: {} },
-    } as ErrorEvent)
-    expect(out.message).toBe('submit failed for [email]')
-    expect(out.request).toEqual({ url: 'https://relentnet.com/inquire' })
-  })
-})
-
-describe('ignoreErrors', () => {
-  const ignored = (msg: string) => ignoreErrors.some((re) => re.test(msg))
-
-  it('filters ResizeObserver and View Transition noise only', () => {
-    expect(ignored('ResizeObserver loop limit exceeded')).toBe(true)
-    expect(ignored('AbortError: Transition was skipped')).toBe(true)
-    expect(
-      ignored(
-        'InvalidStateError: Transition was aborted because of invalid state',
-      ),
-    ).toBe(true)
-    expect(ignored('TypeError: x is not a function')).toBe(false)
   })
 })

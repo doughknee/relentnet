@@ -16,13 +16,18 @@ vi.mock('@sentry/react', () => ({
   captureReactException: vi.fn(),
 }))
 
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.stubEnv('SENTRY_DSN', '')
+  vi.stubEnv('VITE_SENTRY_DSN', '')
+})
 
 describe('DSN gating', () => {
   it('does nothing without a DSN', () => {
     expect(initServerSentry('')).toBe(false)
-    expect(initServerSentry(undefined)).toBe(false)
+    expect(initServerSentry()).toBe(false)
     expect(initClientSentry('')).toBeUndefined()
+    expect(initClientSentry()).toBeUndefined()
     expect(SentryNode.init).not.toHaveBeenCalled()
     expect(SentryReact.init).not.toHaveBeenCalled()
   })
@@ -102,6 +107,47 @@ describe('scrubEvent', () => {
     )
   })
 
+  it('survives control characters next to an email (no JSON round-trip)', () => {
+    const out = scrubEvent({
+      request: {},
+      message: 'line1\njane@acme.io\tbob@x.co',
+    })
+    expect(out.message).toBe('line1\n[email]\t[email]')
+  })
+
+  it('drops sensitive fields anywhere and strips queries from every URL', () => {
+    const out = scrubEvent({
+      request: {},
+      extra: {
+        arguments: [{ headers: { Authorization: 'Basic x' } }],
+        proposal: { slug: 'acme', token: 'k3j9x0ab', clientEmail: 'a@b.co' },
+      },
+      breadcrumbs: [
+        {
+          data: {
+            from: '/dashboard?next=%2Fp%2Facme-k3j9x0ab',
+            to: '/p/acme-k3j9x0ab#x',
+          },
+        },
+        {
+          message:
+            'see https://ap.relentnet.com/x?email=jane%40acme.io&t=1 now',
+        },
+        { message: "ENOENT: open 'C:\\data\\files\\0123456789abcdef.pdf'" },
+      ],
+    })
+    const json = JSON.stringify(out)
+    expect(json).not.toMatch(/k3j9x0ab|Basic x|jane|0123456789abcdef|a@b\.co/)
+    expect(out.extra.proposal).toEqual({ slug: 'acme', clientEmail: '[email]' })
+    expect(out.breadcrumbs[0].data).toEqual({
+      from: '/dashboard',
+      to: '/p/[token]',
+    })
+    expect(out.breadcrumbs[1].message).toBe(
+      'see https://ap.relentnet.com/x now',
+    )
+  })
+
   it('leaves stack frame paths alone', () => {
     const frame = '/app/node_modules/@sentry/node/build/esm/index.js'
     expect(scrubEvent({ request: {}, message: frame }).message).toBe(frame)
@@ -126,7 +172,11 @@ describe('ignoreErrors', () => {
     ).toBe(true)
   })
 
-  it('keeps real errors', () => {
+  it('keeps real errors, including missing View Transition APIs', () => {
+    expect(
+      ignored('TypeError: document.startViewTransition is not a function'),
+    ).toBe(false)
+    expect(ignored('ReferenceError: ViewTransition is not defined')).toBe(false)
     expect(
       ignored("TypeError: Cannot read properties of undefined (reading 'id')"),
     ).toBe(false)
