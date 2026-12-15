@@ -197,6 +197,35 @@ describe('about redesign (REL-525)', () => {
     expect(within(daniel).getByText('Daniel Velez')).toBeTruthy()
   })
 
+  it('gives a founder without a photo a two-column name rail, not an empty frame', () => {
+    render(<About />)
+    const daniel = screen.getByTestId('about-founder-daniel')
+    const layout = daniel.querySelector('[data-layout]')
+    expect(layout).toHaveAttribute('data-layout', 'rail')
+    expect(layout).toHaveClass(
+      'min-[1024px]:grid-cols-[minmax(0,360px)_minmax(0,1fr)]',
+    )
+    // The name heads the rail; the bio and spec list sit beside it.
+    const [rail, main] = [...(layout?.children ?? [])]
+    expect(rail).toHaveTextContent('Daniel Velez')
+    expect(rail).toHaveTextContent('Co-founder & COO · New Orleans')
+    expect(rail.querySelector('dl')).toBeNull()
+    expect(main.querySelector('dl')).not.toBeNull()
+    const brandon = screen.getByTestId('about-founder-brandon')
+    expect(brandon.querySelector('[data-layout]')).toHaveAttribute(
+      'data-layout',
+      'portrait',
+    )
+  })
+
+  it('anchors the stewardship section for the /process Run link', () => {
+    render(<About />)
+    const section = document.getElementById('why-we-keep-the-keys')
+    expect(section?.tagName).toBe('SECTION')
+    expect(section).toHaveClass('scroll-mt-24')
+    expect(section).toHaveTextContent('Late 2025, and nobody noticed.')
+  })
+
   it("renders Daniel's portrait once the field is set", () => {
     siteConfig.founders['Daniel Velez'].portrait = '/daniel-test.webp'
     render(<About />)

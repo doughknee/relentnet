@@ -6,7 +6,7 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 
-import { Route, studies } from './clients/index'
+import { Route, solutions, studies } from './clients/index'
 import { caseStudies } from '@/data/caseStudies'
 import { formatProof, proofStats } from '@/data/proof'
 import { routeTree } from '@/routeTree.gen'
@@ -85,5 +85,39 @@ describe('mid-page CTA', () => {
     expect(
       screen.getByText(/Four we can show in full\. The rest run under NDA\./),
     ).toBeInTheDocument()
+  })
+})
+
+describe('what we take on', () => {
+  it('links every capability to the page that shows it', () => {
+    renderPage()
+    const hrefs = {
+      'Diagnose workflow friction': '/diagnostic',
+      'Rebuild brittle systems': '/clients/scrollr',
+      'Automate back-office operations': '/clients/cambridge-building-group',
+      'Ship cross-platform products': '/clients/scrollr',
+      'Stage credibility for sales': '/clients/cambridge-building-group',
+      'Operate real-time infrastructure': '/clients/courtcommand',
+      'Build premium client experiences': '/clients/vm-homes',
+      'Steward systems over time': '/process#phase-05',
+    }
+    expect(solutions.map((s) => s.label)).toEqual(Object.keys(hrefs))
+    for (const [label, href] of Object.entries(hrefs)) {
+      const link = screen.getByText(label).closest('a')
+      expect(link).not.toBeNull()
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveClass('min-h-[44px]')
+    }
+  })
+
+  it('names the proof in each link, never a study that does not exist', () => {
+    const names = studies.map((s) => s.name)
+    for (const sol of solutions) {
+      if (!sol.to.startsWith('/clients/')) continue
+      const slug = sol.to.slice('/clients/'.length)
+      const study = studies.find((s) => s.slug === slug)
+      expect(study).toBeDefined()
+      expect(names.some((n) => sol.proof.includes(n))).toBe(true)
+    }
   })
 })

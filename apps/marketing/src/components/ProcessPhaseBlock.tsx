@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+
 import { Reveal } from '@/components/Reveal'
 import { sectionInner, surfaces } from '@/components/SectionHead'
 
@@ -17,7 +19,17 @@ export interface ProcessPhaseBlockProps {
   /** Who the client talks to in this phase. Optional: rendered only when a
    *  name and role are stated on /about. */
   who?: string
+  /** A link to existing proof of the phase: the Diagnostic page, a case
+   *  study, or the /about section that argues for it. */
+  proof?: PhaseProof
   surface: keyof typeof surfaces
+}
+
+export interface PhaseProof {
+  label: string
+  /** A route path, e.g. `/clients/cambridge-building-group`. */
+  to: string
+  hash?: string
 }
 
 function MetaBox({ label, value }: { label: string; value: string }) {
@@ -40,6 +52,7 @@ export function ProcessPhaseBlock({
   deliverables,
   meta,
   who,
+  proof,
   surface,
 }: ProcessPhaseBlockProps) {
   return (
@@ -76,6 +89,16 @@ export function ProcessPhaseBlock({
             <MetaBox label={meta.label} value={meta.value} />
             {who && <MetaBox label="Who you talk to" value={who} />}
           </div>
+          {proof && (
+            <Link
+              to={proof.to}
+              hash={proof.hash}
+              className="self-start inline-flex min-h-[44px] items-center gap-2 font-mono text-[12px] tracking-[0.18em] uppercase text-gold-text underline decoration-gold/40 underline-offset-[6px] transition-colors hover:decoration-gold"
+            >
+              {proof.label}
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          )}
         </Reveal>
         <Reveal
           delay={240}

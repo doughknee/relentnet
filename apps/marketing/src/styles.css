@@ -265,17 +265,17 @@
   display: none;
 }
 .legal-prose h2 {
-  @apply text-gold-text text-xs font-bold tracking-[0.3em] uppercase mt-16 mb-6;
+  @apply text-gold-text text-xs font-bold tracking-[0.3em] uppercase mt-16 mb-6 scroll-mt-24;
 }
 .legal-prose h3 {
-  @apply font-serif text-xl text-ink-em mt-8 mb-4;
+  @apply font-serif text-xl text-ink-em mt-8 mb-4 scroll-mt-24;
 }
 .legal-prose p {
-  @apply text-ink-sub font-light leading-relaxed mb-4 text-sm;
+  @apply text-ink-sub font-light text-base leading-7 mb-4 max-w-[72ch];
 }
 .legal-prose ul,
 .legal-prose ol {
-  @apply text-ink-sub font-light text-sm space-y-2 mb-4 pl-4 list-inside;
+  @apply text-ink-sub font-light text-base leading-7 space-y-2 mb-4 pl-4 list-inside max-w-[72ch];
 }
 .legal-prose ul {
   @apply list-disc;

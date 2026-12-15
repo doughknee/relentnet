@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { legalDocs } from '../../data/legalDocs'
+import { LegalFooter } from '@/components/LegalFooter'
 import { seo } from '@/lib/seo'
 
 export const Route = createFileRoute('/legal/')({
@@ -15,13 +16,13 @@ export const Route = createFileRoute('/legal/')({
 function LegalIndex() {
   return (
     <div className="min-h-screen">
-      <div className="pt-28 md:pt-48 pb-12 md:pb-20 px-6 md:px-20 relative z-10">
+      <div className="pt-10 min-[768px]:pt-[112px] pb-10 md:pb-14 px-6 md:px-20 relative z-10">
         <div className="max-w-4xl mx-auto">
           <h1 className="font-serif text-4xl sm:text-5xl md:text-7xl leading-[1.1] animate-fade-in-up opacity-0">
             Legal <span className="italic text-gold-text">Documentation.</span>
           </h1>
           <p
-            className="mt-8 text-ink-sub font-light text-lg leading-relaxed animate-fade-in-up opacity-0"
+            className="mt-6 text-ink-sub font-light text-lg leading-relaxed animate-fade-in-up opacity-0"
             style={{ animationDelay: '200ms' }}
           >
             Review the governing terms, service descriptions, and support
@@ -30,8 +31,8 @@ function LegalIndex() {
         </div>
       </div>
 
-      <div className="pb-32 px-6 md:px-20 relative z-10">
-        <div className="max-w-4xl mx-auto grid gap-8">
+      <div className="pb-24 px-6 md:px-20 relative z-10 flex flex-col gap-16">
+        <div className="max-w-4xl w-full mx-auto grid gap-6">
           {Object.values(legalDocs).map((doc, index) => (
             <Link
               key={doc.id}
@@ -56,6 +57,7 @@ function LegalIndex() {
             </Link>
           ))}
         </div>
+        <LegalFooter />
       </div>
     </div>
   )

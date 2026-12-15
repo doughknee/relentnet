@@ -19,8 +19,9 @@ export function AboutSection({
 }: AboutSectionProps) {
   return (
     <section
+      id={eyebrow.toLowerCase().replace(/[^a-z0-9]+/g, '-')}
       aria-labelledby={`about-${num}`}
-      className={`border-t border-line ${className}`}
+      className={`scroll-mt-24 border-t border-line ${className}`}
     >
       <div className="max-w-[1440px] mx-auto px-5 md:px-12 xl:px-20 py-14 min-[900px]:py-[72px] grid grid-cols-1 min-[900px]:grid-cols-[minmax(0,300px)_minmax(0,1fr)] min-[1200px]:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-6 min-[900px]:gap-16 items-start">
         <Reveal className="flex items-center gap-4 min-[900px]:block">

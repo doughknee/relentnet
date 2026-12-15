@@ -23,41 +23,68 @@ export const Route = createFileRoute('/clients/')({
 
 export { studies }
 
+/** A case study as a capability's proof: its page and its name for the
+ *  link's accessible name. */
+function studyProof(slug: (typeof studies)[number]['slug']) {
+  const { name } = studies.find(
+    (s) => s.slug === slug,
+  ) as (typeof studies)[number]
+  return { to: `/clients/${slug}`, proof: `the ${name} case study` }
+}
+
+/** What we take on, each linked to where it is already shown working. */
 export const solutions = [
   {
     label: 'Diagnose workflow friction',
     blurb: 'Map where the work actually snags before prescribing software.',
+    to: '/diagnostic',
+    proof: 'the Diagnostic',
   },
   {
     label: 'Rebuild brittle systems',
     blurb:
       'Replace fragile, inherited code with a foundation that carries the product.',
+    ...studyProof('scrollr'),
   },
   {
     label: 'Automate back-office operations',
     blurb: 'Turn manual busywork into pipelines that run themselves.',
+    ...studyProof('cambridge-building-group'),
   },
   {
     label: 'Ship cross-platform products',
     blurb: 'One codebase, native everywhere.',
+    ...studyProof('scrollr'),
   },
   {
     label: 'Stage credibility for sales',
     blurb: 'A front door that makes capability legible in seconds.',
+    ...studyProof('cambridge-building-group'),
   },
   {
     label: 'Operate real-time infrastructure',
     blurb: 'Low-latency cores that stay in sync under pressure.',
+    ...studyProof('courtcommand'),
   },
   {
     label: 'Build premium client experiences',
     blurb: 'Interfaces that earn trust before a prospect reaches out.',
+    ...studyProof('vm-homes'),
   },
   {
     label: 'Steward systems over time',
     blurb: 'We host, monitor, and keep improving what we build.',
+    to: '/process',
+    hash: 'phase-05',
+    proof: 'Phase 05 of the process',
   },
-] as const
+] as const satisfies ReadonlyArray<{
+  label: string
+  blurb: string
+  to: string
+  hash?: string
+  proof: string
+}>
 
 const diagnosticLine =
   '$2,000 diagnostic, credited toward the build. Transparent pricing after. No mystery retainers.'
@@ -248,17 +275,26 @@ function ClientsIndex() {
           </div>
           <div className="grid grid-cols-1 min-[768px]:grid-cols-2 min-[768px]:gap-x-14">
             {solutions.map((sol, i) => (
-              <Reveal
-                key={sol.label}
-                delay={100 + i * 60}
-                className="border-b border-line py-5 transition-colors duration-300 hover:border-gold/45"
-              >
-                <p className="font-serif text-[26px] leading-8 text-ink-em">
-                  {sol.label}
-                </p>
-                <p className="mt-1.5 text-[15px] leading-6 text-ink-muted">
-                  {sol.blurb}
-                </p>
+              <Reveal key={sol.label} delay={100 + i * 60}>
+                <Link
+                  to={sol.to}
+                  hash={'hash' in sol ? sol.hash : undefined}
+                  className="group block min-h-[44px] border-b border-line py-5 transition-colors duration-300 hover:border-gold"
+                >
+                  <span className="flex items-baseline justify-between gap-4 font-serif text-[26px] leading-8 text-ink-em transition-colors group-hover:text-gold-text">
+                    {sol.label}
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 font-sans text-lg text-ink-muted transition-[color,translate] duration-300 group-hover:translate-x-1 group-hover:text-gold-text"
+                    >
+                      &rarr;
+                    </span>
+                  </span>
+                  <span className="mt-1.5 block text-[15px] leading-6 text-ink-muted">
+                    {sol.blurb}
+                    <span className="sr-only">. See {sol.proof}.</span>
+                  </span>
+                </Link>
               </Reveal>
             ))}
           </div>

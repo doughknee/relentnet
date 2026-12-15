@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { founders } from './about'
+import type { PhaseProof } from '@/components/ProcessPhaseBlock'
 import { ClientProofBand } from '@/components/ClientProofBand'
 import { ClosingCta } from '@/components/ClosingCta'
 import { CtaLink } from '@/components/CtaLink'
@@ -46,6 +47,9 @@ interface Phase {
   /** Who the client talks to in this phase. The block renders it only when
    *  set. */
   who?: string
+  /** Where the phase is already shown working. Set on the last phase of
+   *  each engagement only, so the page carries one link per engagement. */
+  proof?: PhaseProof
 }
 
 export const phases: ReadonlyArray<Phase> = [
@@ -80,6 +84,10 @@ export const phases: ReadonlyArray<Phase> = [
     ],
     engagement: 'diagnostic',
     who: 'Brandon',
+    proof: {
+      label: `What the ${pricing.diagnostic.price} Diagnostic includes`,
+      to: '/diagnostic',
+    },
   },
   {
     number: '03',
@@ -112,6 +120,10 @@ export const phases: ReadonlyArray<Phase> = [
     ],
     engagement: 'build',
     who: 'Brandon',
+    proof: {
+      label: 'See a finished build: Cambridge Building Group',
+      to: '/clients/cambridge-building-group',
+    },
   },
   {
     number: '05',
@@ -128,6 +140,11 @@ export const phases: ReadonlyArray<Phase> = [
     ],
     engagement: 'run',
     who: 'Daniel day to day, Brandon for changes',
+    proof: {
+      label: 'Why we keep the keys',
+      to: '/about',
+      hash: 'why-we-keep-the-keys',
+    },
   },
 ]
 

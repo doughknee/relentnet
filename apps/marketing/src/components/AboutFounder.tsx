@@ -79,7 +79,8 @@ interface AboutFounderProps {
 /**
  * A founder's block on /about: portrait beside name, what they own, and the
  * spec list. The portrait column renders only when `siteConfig.founders` holds
- * one, so a founder without a photo gets no empty frame.
+ * one, so a founder without a photo gets no empty frame: their name and role
+ * take the left column instead.
  */
 export function AboutFounder({
   person,
@@ -89,6 +90,19 @@ export function AboutFounder({
 }: AboutFounderProps) {
   const { portrait, portrait1x } = siteConfig.founders[person.name]
   const first = person.name.split(' ')[0]
+  const identity = (
+    <>
+      <Eyebrow>
+        {person.role} · {person.city}
+      </Eyebrow>
+      <h2
+        id={`founder-${first}`}
+        className="font-serif text-[44px] min-[1024px]:text-[56px] leading-[46px] min-[1024px]:leading-[60px] text-ink-em"
+      >
+        {person.name}
+      </h2>
+    </>
+  )
 
   return (
     <section
@@ -96,8 +110,17 @@ export function AboutFounder({
       data-testid={`about-founder-${first.toLowerCase()}`}
       className={`border-t border-line ${className}`}
     >
-      <div className="max-w-[1440px] mx-auto px-6 min-[768px]:px-12 xl:px-20 py-14 min-[1024px]:py-24 flex flex-col min-[1024px]:flex-row items-start gap-7 min-[1024px]:gap-[72px]">
-        {portrait && (
+      <div
+        data-layout={portrait ? 'portrait' : 'rail'}
+        className={`max-w-[1440px] mx-auto px-6 min-[768px]:px-12 xl:px-20 py-14 min-[1024px]:py-24 ${
+          portrait
+            ? 'flex flex-col min-[1024px]:flex-row items-start gap-7 min-[1024px]:gap-[72px]'
+            : // No photo: name and role sit in a left rail, as the numbered
+              // story sections below do, so the block keeps two columns.
+              'grid grid-cols-1 min-[1024px]:grid-cols-[minmax(0,360px)_minmax(0,1fr)] gap-5 min-[1024px]:gap-[72px] items-start'
+        }`}
+      >
+        {portrait ? (
           <Reveal className="w-full min-[1024px]:w-[520px] shrink-0">
             <figure className="flex flex-col gap-3">
               <div className="border border-line aspect-[4/5] w-full max-w-[520px] overflow-hidden">
@@ -120,21 +143,17 @@ export function AboutFounder({
               </figcaption>
             </figure>
           </Reveal>
+        ) : (
+          <Reveal className="flex flex-col gap-5 min-[1024px]:border-t-2 min-[1024px]:border-gold min-[1024px]:pt-6">
+            {identity}
+          </Reveal>
         )}
         <Reveal
           delay={80}
           className="w-full min-[1024px]:flex-1 min-w-0 max-w-[820px]"
         >
           <div className="flex flex-col gap-5">
-            <Eyebrow>
-              {person.role} · {person.city}
-            </Eyebrow>
-            <h2
-              id={`founder-${first}`}
-              className="font-serif text-[44px] min-[1024px]:text-[56px] leading-[46px] min-[1024px]:leading-[60px] text-ink-em"
-            >
-              {person.name}
-            </h2>
+            {portrait && identity}
             <p className="text-[18px] min-[1024px]:text-[21px] font-light leading-[30px] min-[1024px]:leading-[34px] text-ink-em">
               {first} {owns[person.name].replace(/^Owns/, 'owns')}
             </p>
