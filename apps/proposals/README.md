@@ -28,6 +28,8 @@ npm run start -w @relentnet/proposals  # serve built SPA + API (production mode)
 | `PUBLIC_ORIGIN`      | `https://ap.relentnet.com` | Origin used in generated links and notifications                                                                    |
 | `DATA_DIR`           | `.data`                    | Proposals JSON + uploaded PDFs                                                                                      |
 | `PORT`               | `8787` (`80` in Docker)    | Server port                                                                                                         |
+| `SENTRY_DSN`         | (none; off)                | GlitchTip/Sentry DSN for server errors (runtime). Events are tagged `app: proposals`, with tokens/emails masked     |
+| `VITE_SENTRY_DSN`    | (none; off)                | Same, for browser errors. Build-time (Docker build arg), inlined into the SPA                                       |
 
 ## Deploying on Coolify (one-time setup)
 
