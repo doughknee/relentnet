@@ -1,3 +1,4 @@
+import { outboundEvent } from '@/lib/umami'
 import { Eyebrow } from '@/components/Eyebrow'
 import { Reveal } from '@/components/Reveal'
 import { extraSpecs, owns } from '@/data/founders'
@@ -27,6 +28,7 @@ function Spec({ label, value, href }: SpecRow) {
       <dd className="text-[18px] leading-[30px] text-ink-em break-words">
         {href ? (
           <a
+            {...outboundEvent('linkedin')}
             href={href}
             target="_blank"
             rel="noopener"

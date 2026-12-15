@@ -1,7 +1,3 @@
-// Sentry noise filter + scrubber, shared by the proposals SPA, the proposals
-// server, and the marketing site (one copy of the privacy rules). No imports,
-// so both SDKs' event types satisfy it and Node's type stripping runs it as-is.
-
 // Benign browser noise: ResizeObserver's spec-mandated loop warning, and
 // View Transition aborts (viewport resize, hidden tab, superseded by a newer
 // navigation). Kept narrow so a missing API (`startViewTransition is not a
@@ -13,7 +9,7 @@ export const ignoreErrors: Array<RegExp> = [
   /view transition aborted by (?:a )?new view transition/i,
 ]
 
-// Unlisted proposal links and PDF filenames are the access control, so they
+// Unlisted links and PDF filenames are the access control, so they
 // are as sensitive as passwords.
 const redactions: Array<[RegExp, string]> = [
   // Query strings and fragments of absolute URLs can carry anything.
@@ -25,7 +21,7 @@ const redactions: Array<[RegExp, string]> = [
 ]
 
 // Fields with these names are dropped wherever they sit (request, breadcrumb
-// data, captured console arguments, extra). `token` covers a logged Proposal.
+// data, captured console arguments, extra).
 const sensitiveKey =
   /^(?:authorization|cookies?|set-cookie|password|token|secret|body|arguments|query_string)$/i
 // Relative URLs (breadcrumb data.url, navigation from/to) lose their query too.

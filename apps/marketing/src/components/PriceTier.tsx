@@ -4,6 +4,7 @@ import type {
   EngagementKey,
   EngagementRowData,
 } from '@/components/EngagementTerms'
+import { ctaEvent } from '@/lib/umami'
 import { engagementRows } from '@/components/EngagementTerms'
 import { Eyebrow } from '@/components/Eyebrow'
 import { Reveal } from '@/components/Reveal'
@@ -84,6 +85,7 @@ function Duration({ value }: { value?: string }) {
 function DiagnosticLink() {
   return (
     <Link
+      {...ctaEvent('How the diagnostic works', 'pricing')}
       to="/diagnostic"
       className={`${monoLabel} inline-flex min-h-[44px] items-center gap-2.5 text-gold-text transition-all hover:gap-4`}
     >

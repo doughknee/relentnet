@@ -104,6 +104,7 @@ function BuilderCard({ builder }: { builder: CaseStudyBuilder }) {
       </p>
       <div className="col-span-2 md:col-span-1 md:justify-self-start">
         <CtaLink
+          bookingLocation="testimonial"
           to={utilityCta.to}
           hash={utilityCta.hash}
           variant="outline"

@@ -22,6 +22,7 @@ COPY . .
 # Public GlitchTip/Sentry DSN, inlined into the client bundle by Vite. Empty
 # (the default) builds a site with error reporting off.
 ARG VITE_SENTRY_DSN
+ARG VITE_UMAMI_WEBSITE_ID
 # vite-node (sitemap step) starts a Vite server that registers file watchers.
 # On a shared-kernel VPS the host's fs.inotify.max_user_instances pool (128,
 # counted per-uid across every container on the box) can be exhausted by

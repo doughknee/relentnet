@@ -198,10 +198,10 @@ function Diagnostic() {
               className="animate-fade-in-up mt-10 flex flex-wrap gap-3.5"
               style={{ animationDelay: '280ms' }}
             >
-              <CtaLink to="/inquire" arrow>
+              <CtaLink ctaLocation="hero" to="/inquire" arrow>
                 Request a Diagnostic
               </CtaLink>
-              <CtaLink to="/process" variant="outline">
+              <CtaLink ctaLocation="hero" to="/process" variant="outline">
                 See the process
               </CtaLink>
             </div>

@@ -1,3 +1,4 @@
+import { outboundEvent } from '@/lib/umami'
 import { BookingWidget } from '@/components/BookingWidget'
 import { CtaLink } from '@/components/CtaLink'
 import { siteConfig } from '@/site.config'
@@ -27,12 +28,16 @@ function ContactDetails({ mailto }: { mailto: string }) {
       {/* From siteConfig, like the footer and the homepage, so a number
           cannot be changed everywhere except one place. */}
       <p className="font-serif text-[clamp(34px,4vw,48px)] leading-none text-ink-em">
-        <a href={phoneHref()} className={linkClass}>
+        <a {...outboundEvent('phone')} href={phoneHref()} className={linkClass}>
           {phone}
         </a>
       </p>
       <p className="mt-4 text-lg text-ink-sub">
-        <a href={`mailto:${email}`} className={linkClass}>
+        <a
+          {...outboundEvent('email')}
+          href={`mailto:${email}`}
+          className={linkClass}
+        >
           {email}
         </a>{' '}
         · {hours}

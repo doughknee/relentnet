@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { outboundEvent } from '@/lib/umami'
 import { BrandMark, BrandMarkChromatic } from '@/components/BrandMark'
 import { siteConfig } from '@/site.config'
 
@@ -59,6 +60,7 @@ export function Footer() {
           </p>
           <p className="font-brand text-2xl text-ink-em">
             <a
+              {...outboundEvent('phone')}
               href={`tel:${siteConfig.contact.phoneFormatted.replace(/[^+\d]/g, '')}`}
               className="hover:text-gold-text transition-colors"
             >
@@ -67,6 +69,7 @@ export function Footer() {
           </p>
           <p className="mt-2 text-[13px] text-ink-sub">
             <a
+              {...outboundEvent('email')}
               href={`mailto:${siteConfig.contact.email}`}
               className="inline-flex min-h-[44px] items-center md:inline md:min-h-0 hover:text-gold-text transition-colors"
             >

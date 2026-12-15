@@ -3,6 +3,7 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { motion, useScroll } from 'motion/react'
 
+import { ctaEvent } from '@/lib/umami'
 import { BrandMark } from '@/components/BrandMark'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
@@ -155,6 +156,7 @@ export function Header() {
             <ThemeToggle />
           </div>
           <Link
+            {...ctaEvent(utilityCta.label, 'header')}
             to={utilityCta.to}
             hash={utilityCta.hash}
             onClick={() => setIsOpen(false)}

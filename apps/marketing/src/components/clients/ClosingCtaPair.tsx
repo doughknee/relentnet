@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 
+import { ctaEvent } from '@/lib/umami'
 import { Reveal } from '@/components/Reveal'
 
 interface CtaTile {
@@ -53,6 +54,7 @@ export function ClosingCtaPair() {
               {tile.body}
             </p>
             <Link
+              {...ctaEvent(tile.label, 'closing')}
               to={tile.to}
               className="mt-auto inline-flex min-h-[44px] items-center gap-2 text-sm uppercase tracking-widest text-gold-text hover:gap-3 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >

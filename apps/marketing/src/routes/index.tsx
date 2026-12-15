@@ -20,6 +20,7 @@ import {
   PLATE_ECHO,
   PLATE_GHOST,
 } from '@/components/BrandMark'
+import { outboundEvent } from '@/lib/umami'
 import { ClosingDoors } from '@/components/ClosingDoors'
 import { CtaLink } from '@/components/CtaLink'
 import { Eyebrow } from '@/components/Eyebrow'
@@ -670,10 +671,10 @@ function HomeComponent() {
                   we build only what earns its place, and we run it for you.
                 </p>
                 <div className="order-3 flex flex-col gap-2.5 min-[480px]:flex-row min-[480px]:flex-wrap min-[480px]:gap-3.5 [&>a]:justify-center">
-                  <CtaLink to="/inquire" hash="book" arrow>
+                  <CtaLink ctaLocation="hero" to="/inquire" hash="book" arrow>
                     Book a call
                   </CtaLink>
-                  <CtaLink to="/clients" variant="outline">
+                  <CtaLink ctaLocation="hero" to="/clients" variant="outline">
                     See client work
                   </CtaLink>
                 </div>
@@ -1249,6 +1250,7 @@ function HomeComponent() {
             <Reveal delay={240}>
               <p className="font-mono text-xs tracking-[0.1em] text-ink-muted">
                 <a
+                  {...outboundEvent('phone')}
                   href={`tel:${siteConfig.contact.phoneFormatted.replace(/[^+\d]/g, '')}`}
                   className="text-gold-text underline decoration-transparent underline-offset-4 transition-all duration-300 hover:decoration-gold hover:text-gold-bright"
                 >
@@ -1256,6 +1258,7 @@ function HomeComponent() {
                 </a>{' '}
                 ·{' '}
                 <a
+                  {...outboundEvent('email')}
                   href={`mailto:${siteConfig.contact.email}`}
                   className="text-gold-text underline decoration-transparent underline-offset-4 transition-all duration-300 hover:decoration-gold hover:text-gold-bright"
                 >

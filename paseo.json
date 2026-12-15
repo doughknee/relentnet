@@ -7,10 +7,6 @@
       "type": "service",
       "command": "npm run dev -w @relentnet/marketing -- --port $PASEO_PORT"
     },
-    "proposals": {
-      "type": "service",
-      "command": "npm run dev -w @relentnet/proposals"
-    },
     "test": {
       "command": "npm test"
     },

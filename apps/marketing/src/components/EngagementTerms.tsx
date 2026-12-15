@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { outboundEvent } from '@/lib/umami'
 import { CtaLink } from '@/components/CtaLink'
 import { Reveal } from '@/components/Reveal'
 import { SectionHead, sectionInner, surfaces } from '@/components/SectionHead'
@@ -153,12 +154,13 @@ export function EngagementTerms({
         {showCta && (
           <Reveal>
             <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <CtaLink to="/inquire" arrow>
+              <CtaLink ctaLocation="pricing" to="/inquire" arrow>
                 Request a Diagnostic
               </CtaLink>
               <p className="text-base text-ink-muted">
                 Questions on pricing? Call{' '}
                 <a
+                  {...outboundEvent('phone')}
                   href={`tel:${siteConfig.contact.phoneFormatted.replace(/[^+\d]/g, '')}`}
                   className="inline-flex min-h-[44px] items-center text-ink-sub underline underline-offset-4 hover:text-gold-text"
                 >

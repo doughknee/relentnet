@@ -1,9 +1,7 @@
 import * as Sentry from '@sentry/react'
 import { isNotFound, isRedirect } from '@tanstack/react-router'
 
-// One copy of the noise filter + privacy scrubber for every RelentNet app
-// (dependency-free file; the Docker build context includes apps/proposals).
-import { ignoreErrors, scrubEvent } from '../../../proposals/shared/sentry.ts'
+import { ignoreErrors, scrubEvent } from './sentryPrivacy'
 
 import type { HydrationOptions } from 'react-dom/client'
 

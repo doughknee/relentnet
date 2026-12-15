@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { founders } from './about'
 import type { ChangeEvent, Dispatch, SetStateAction } from 'react'
+import { outboundEvent } from '@/lib/umami'
 import { AgendaRow } from '@/components/AgendaRow'
 import { BookingBlock } from '@/components/BookingBlock'
 import { CtaLink } from '@/components/CtaLink'
@@ -318,6 +319,7 @@ function Contact() {
             <p className={`${mono} mb-4`}>Reach us directly</p>
             <p className="font-serif text-[clamp(40px,5vw,64px)] leading-none text-ink-em">
               <a
+                {...outboundEvent('phone')}
                 href={`tel:${phoneFormatted.replace(/[^+\d]/g, '')}`}
                 className="hover:text-gold-text transition-colors"
               >
@@ -326,6 +328,7 @@ function Contact() {
             </p>
             <p className="mt-4 text-lg text-ink-sub">
               <a
+                {...outboundEvent('email')}
                 href={`mailto:${email}`}
                 className="hover:text-gold-text transition-colors"
               >

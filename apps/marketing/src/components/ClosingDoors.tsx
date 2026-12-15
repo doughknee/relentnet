@@ -89,7 +89,7 @@ export function ClosingDoors({ startDelay = 150 }: { startDelay?: number }) {
                 otherwise left them at three heights. */}
             <div className="mt-auto pt-7">
               {door.action.to ? (
-                <CtaLink to={door.action.to} block arrow>
+                <CtaLink ctaLocation="closing" to={door.action.to} block arrow>
                   {door.action.label}
                 </CtaLink>
               ) : (

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight } from 'lucide-react'
 
 import type { ReactNode } from 'react'
+import { bookingEvent, ctaEvent, outboundEvent } from '@/lib/umami'
 
 const base =
   'chromatic-hover min-h-[44px] items-center gap-3 py-[17px] text-xs uppercase tracking-[0.15em] transition-all duration-300'
@@ -31,6 +32,9 @@ type CtaLinkProps = {
   block?: boolean
   /** Open an `href` in a new tab. */
   external?: boolean
+  /** Only static marketing copy is used as a CTA label. */
+  ctaLocation?: string
+  bookingLocation?: string
   children: ReactNode
 } &
   /** An in-app route, through the router. */
@@ -39,6 +43,21 @@ type CtaLinkProps = {
     | { href: string; to?: never; hash?: never }
   )
 
+function linkEvent({
+  href,
+  external,
+  bookingLocation,
+  ctaLocation,
+  children,
+}: CtaLinkProps) {
+  if (href?.startsWith('mailto:')) return outboundEvent('email')
+  if (href?.startsWith('tel:')) return outboundEvent('phone')
+  if (external) return outboundEvent('external')
+  if (bookingLocation) return bookingEvent(bookingLocation)
+  if (ctaLocation && typeof children === 'string')
+    return ctaEvent(children, ctaLocation)
+}
+
 /**
  * The v4 pill-less CTA pair: solid gold (optionally with arrow) or outline.
  *
@@ -46,16 +65,18 @@ type CtaLinkProps = {
  * passed as the label still reaches the clipboard and the accessible name in
  * the case it was written.
  */
-export function CtaLink({
-  to,
-  hash,
-  href,
-  variant = 'gold',
-  arrow = false,
-  block = false,
-  external = false,
-  children,
-}: CtaLinkProps) {
+export function CtaLink(props: CtaLinkProps) {
+  const event = linkEvent(props)
+  const {
+    to,
+    hash,
+    href,
+    variant = 'gold',
+    arrow = false,
+    block = false,
+    external = false,
+    children,
+  } = props
   const className = `${base} ${layouts[block ? 'block' : 'inline']} ${
     variants[variant]
   }`
@@ -75,6 +96,7 @@ export function CtaLink({
 
   return href ? (
     <a
+      {...event}
       href={href}
       className={className}
       {...(external && { target: '_blank', rel: 'noopener' })}
@@ -82,7 +104,7 @@ export function CtaLink({
       {content}
     </a>
   ) : (
-    <Link to={to as string} hash={hash} className={className}>
+    <Link {...event} to={to as string} hash={hash} className={className}>
       {content}
     </Link>
   )
