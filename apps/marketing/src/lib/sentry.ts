@@ -10,8 +10,10 @@ export function initClientSentry(
   dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN,
 ): HydrationOptions | undefined {
   if (!dsn) return undefined
+  const release = import.meta.env.VITE_SENTRY_RELEASE?.trim()
   Sentry.init({
     dsn,
+    ...(release && { release }),
     sendDefaultPii: false,
     tracesSampleRate: 0,
     initialScope: { tags: { app: 'marketing' } },

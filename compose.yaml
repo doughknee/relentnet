@@ -9,6 +9,8 @@ services:
         MOTION_TOKEN: ${MOTION_TOKEN:-}
         # GlitchTip/Sentry error reporting; unset = off.
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        SOURCE_COMMIT: ${SOURCE_COMMIT:-}
+        SENTRY_RELEASE: ${SENTRY_RELEASE:-}
         VITE_UMAMI_WEBSITE_ID: ${VITE_UMAMI_WEBSITE_ID:-}
     image: relentnet-marketing:latest
     expose:

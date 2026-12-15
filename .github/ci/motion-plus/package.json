@@ -1,0 +1,8 @@
+{
+  "name": "motion-plus",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./react": "./react.tsx"
+  }
+}

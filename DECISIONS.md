@@ -1,5 +1,10 @@
 # Decisions
 
+## 2026-12-15 — Marketing CI and release tags
+
+- Public CI uses the committed lockfile without registry credentials. Motion+ is optional at install time only. CI links static versions of the two components so tests and prerendering can exercise their text output. The Docker build requires the licensed package and checks its real types. CI does not verify Motion+ animations or API compatibility.
+- GlitchTip uses the explicit build release or falls back to the source commit. Only the browser reports errors. The prerender server is discarded before Nginx serves the site.
+
 ## 2026-12-15 — First-party analytics
 
 - Traefik routes `/_rn/m.js` and `/_rn/api/send` to Umami before requests reach the marketing container. Local Nginx serves static files only.

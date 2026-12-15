@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Sentry from '@sentry/react'
 import { notFound, redirect } from '@tanstack/react-router'
 
@@ -13,10 +13,16 @@ vi.mock('@sentry/react', () => ({
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubEnv('VITE_SENTRY_DSN', '')
+  vi.stubEnv('VITE_SENTRY_RELEASE', '')
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
 })
 
 describe('initClientSentry', () => {
   it('does nothing without a DSN', () => {
+    vi.stubEnv('VITE_SENTRY_RELEASE', 'abc123')
     expect(initClientSentry()).toBeUndefined()
     expect(initClientSentry('')).toBeUndefined()
     expect(Sentry.init).not.toHaveBeenCalled()
@@ -25,6 +31,9 @@ describe('initClientSentry', () => {
   it('reads the build-time DSN and inits with privacy defaults and the marketing tag', () => {
     vi.stubEnv('VITE_SENTRY_DSN', 'https://k@errors.example/1')
     expect(initClientSentry()).toBeDefined()
+    expect(vi.mocked(Sentry.init).mock.calls[0][0]).not.toHaveProperty(
+      'release',
+    )
     expect(Sentry.init).toHaveBeenCalledWith(
       expect.objectContaining({
         dsn: 'https://k@errors.example/1',
@@ -34,6 +43,14 @@ describe('initClientSentry', () => {
         ignoreErrors,
         beforeSend: scrubEvent,
       }),
+    )
+  })
+
+  it('passes the build release to GlitchTip', () => {
+    vi.stubEnv('VITE_SENTRY_RELEASE', 'abc123')
+    initClientSentry('https://k@errors.example/1')
+    expect(Sentry.init).toHaveBeenCalledWith(
+      expect.objectContaining({ release: 'abc123' }),
     )
   })
 
