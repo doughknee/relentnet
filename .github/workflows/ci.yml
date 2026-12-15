@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  marketing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Public PRs have no Motion+ credentials. This link exists only on the
+      # runner. Docker requires the real package and excludes .github.
+      - name: Use static Motion+ components if the private package is unavailable
+        run: |
+          if [ ! -d node_modules/motion-plus ]; then
+            ln -sT "$PWD/.github/ci/motion-plus" node_modules/motion-plus
+          fi
+      - name: Check formatting and lint
+        run: |
+          npm run check
+          git diff --exit-code
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run build
