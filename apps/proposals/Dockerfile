@@ -9,6 +9,9 @@ COPY apps/proposals/package.json apps/proposals/package.json
 RUN npm ci
 
 COPY . .
+# Public GlitchTip/Sentry DSN, inlined into the SPA by Vite. Empty (the
+# default) builds with browser error reporting off.
+ARG VITE_SENTRY_DSN
 RUN npm run build -w @relentnet/proposals
 
 # Runtime: the Hono server serves the API and the built SPA from one
