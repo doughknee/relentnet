@@ -1,7 +1,8 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { FOUNDED_MONTH, FOUNDED_YEAR, founders } from './about'
+import { phases } from './process'
 import {
   COUNT_DURATION,
   Route,
@@ -350,5 +351,37 @@ describe('homepage layout (REL-520)', () => {
     expect(
       screen.getByRole('link', { name: 'Daniel Velez on LinkedIn' }),
     ).toHaveAttribute('href', 'https://www.linkedin.com/in/daniel-test')
+  })
+})
+
+describe('How it works (keyboard)', () => {
+  it('maps each step to where its engagement starts on /process', () => {
+    expect(steps.map((step) => step.phase)).toEqual(['01', '03', '05'])
+    // Build opens on Design: the Build engagement is design and build.
+    expect(
+      steps.map(
+        (step) => phases.find((p) => p.number === step.phase)?.engagement,
+      ),
+    ).toEqual(['diagnostic', 'build', 'run'])
+  })
+
+  it('lights the axis on focus the way it does on hover', () => {
+    const { container } = render(<Home />)
+    const lit = () => container.querySelectorAll('.h-7.scale-y-100')
+    expect(lit()).toHaveLength(0)
+
+    const build = screen.getByRole('link', { name: 'Build' })
+    act(() => build.focus())
+    expect(lit()).toHaveLength(1)
+
+    act(() => build.blur())
+    expect(lit()).toHaveLength(0)
+  })
+
+  it('gives the case-study tabs 44px targets', () => {
+    render(<Home />)
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(tab.className).toContain('min-h-[44px]')
+    }
   })
 })

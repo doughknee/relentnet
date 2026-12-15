@@ -198,7 +198,7 @@ function ClientsIndex() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative pt-[120px] pb-[72px] md:pb-[88px] px-5 md:px-12 xl:px-20">
+      <section className="relative pt-10 min-[768px]:pt-[120px] pb-[72px] md:pb-[88px] px-5 md:px-12 xl:px-20">
         <div className="max-w-[1280px] mx-auto">
           <Eyebrow className="animate-fade-in-up mb-8">Client work</Eyebrow>
           <h1

@@ -1,4 +1,6 @@
+import { useId, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
+import { Plus } from 'lucide-react'
 
 import { ClientProofBand } from '@/components/ClientProofBand'
 import { ClosingCta } from '@/components/ClosingCta'
@@ -38,6 +40,69 @@ export const diagnosticDeliverables = [
   'Priority list',
   'Build recommendation',
 ] as const
+
+/** One sentence per deliverable, drawn from the Diagnose and Prioritize
+ *  phases on /process and the outcomes below. No new promises. */
+export const diagnosticDeliverableDetails: Record<
+  (typeof diagnosticDeliverables)[number],
+  string
+> = {
+  'Workflow map':
+    'How work actually moves through intake, sales, fulfillment, communication, reporting, and the tools your team already relies on. You keep it.',
+  'Friction summary':
+    'Duplicated effort, missed follow-ups, fragile handoffs, and unclear reporting, with symptoms separated from root causes.',
+  'Priority list':
+    'What is worth fixing, ranked, with the risk and priority notes behind each item.',
+  'Build recommendation':
+    'A clear answer: build, connect, or don’t build yet, with the recommended system scope when a build is justified.',
+}
+
+/** The "You leave with" rows. Collapsed by default, so the hero keeps its
+ *  height; each opens to say what that deliverable actually is. */
+function DeliverableList() {
+  const uid = useId()
+  const [open, setOpen] = useState<number | null>(null)
+  return (
+    <div className="flex flex-col">
+      {diagnosticDeliverables.map((label, i) => {
+        const isOpen = open === i
+        const panelId = `${uid}-${i}`
+        return (
+          <div key={label} className="border-b border-line">
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={panelId}
+              onClick={() => setOpen(isOpen ? null : i)}
+              className="group flex w-full cursor-pointer items-baseline gap-[18px] py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              <span className="w-7 shrink-0 font-serif italic text-[17px] text-gold-text">
+                {romans[i]}
+              </span>
+              <span className="flex-1 font-serif text-[26px] leading-[30px] text-ink-em transition-colors group-hover:text-gold-text">
+                {label}
+              </span>
+              <Plus
+                aria-hidden="true"
+                strokeWidth={1.5}
+                className={`size-4 shrink-0 self-center text-ink-muted transition-transform duration-300 group-hover:text-gold-text motion-reduce:transition-none ${
+                  isOpen ? 'rotate-45' : ''
+                }`}
+              />
+            </button>
+            <p
+              id={panelId}
+              hidden={!isOpen}
+              className="-mt-1 pb-4 pl-[46px] text-base leading-6 text-ink-sub"
+            >
+              {diagnosticDeliverableDetails[label]}
+            </p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
 
 const reviewCards = [
   {
@@ -107,7 +172,7 @@ function Diagnostic() {
       />
 
       {/* ── Hero + "You leave with" aside ── */}
-      <section className="relative pt-[112px] pb-[72px] md:pb-[104px] px-5 md:px-12 xl:px-20">
+      <section className="relative pt-10 min-[768px]:pt-[112px] pb-[72px] md:pb-[104px] px-5 md:px-12 xl:px-20">
         <div className="max-w-[1280px] mx-auto grid grid-cols-1 min-[1024px]:grid-cols-[minmax(0,1fr)_460px] gap-12 min-[1024px]:gap-20 items-center">
           <div>
             <Eyebrow className="animate-fade-in-up mb-8">
@@ -166,21 +231,7 @@ function Diagnostic() {
             <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-ink-muted mb-5">
               You leave with
             </p>
-            <div className="flex flex-col">
-              {diagnosticDeliverables.map((label, i) => (
-                <div
-                  key={label}
-                  className="flex items-baseline gap-[18px] border-b border-line py-4"
-                >
-                  <span className="w-7 font-serif italic text-[17px] text-gold-text">
-                    {romans[i]}
-                  </span>
-                  <span className="font-serif text-[26px] leading-[30px] text-ink-em">
-                    {label}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <DeliverableList />
             <p className="mt-5 text-base leading-6 text-ink-muted">
               Fixed price, fixed scope, and you keep everything we map.
             </p>

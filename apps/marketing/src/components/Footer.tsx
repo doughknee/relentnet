@@ -40,12 +40,12 @@ export function Footer() {
           <p className="mb-[18px] text-[10px] tracking-[0.3em] uppercase text-ink-faint">
             Explore
           </p>
-          <div className="flex flex-col gap-3 text-[13px] text-ink-sub">
+          <div className="flex flex-col md:gap-3 text-[13px] text-ink-sub">
             {exploreLinks.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="hover:text-gold-text transition-colors"
+                className="flex min-h-[44px] items-center md:block md:min-h-0 hover:text-gold-text transition-colors"
               >
                 {item.label}
               </Link>
@@ -68,7 +68,7 @@ export function Footer() {
           <p className="mt-2 text-[13px] text-ink-sub">
             <a
               href={`mailto:${siteConfig.contact.email}`}
-              className="hover:text-gold-text transition-colors"
+              className="inline-flex min-h-[44px] items-center md:inline md:min-h-0 hover:text-gold-text transition-colors"
             >
               {siteConfig.contact.email}
             </a>
@@ -87,7 +87,10 @@ export function Footer() {
               .map((l) => `${l.city}, ${l.state}`)
               .join(' · ')}
           </p>
-          <Link to="/legal" className="hover:text-gold-text transition-colors">
+          <Link
+            to="/legal"
+            className="inline-flex min-h-[44px] items-center md:inline md:min-h-0 hover:text-gold-text transition-colors"
+          >
             Legal
           </Link>
         </div>

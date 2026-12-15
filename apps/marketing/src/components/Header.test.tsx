@@ -123,3 +123,84 @@ describe('Header mobile menu', () => {
     )
   })
 })
+
+describe('Header keyboard access', () => {
+  beforeEach(() => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    render(
+      <ThemeContext.Provider
+        value={{ choice: 'dark', effective: 'dark', setChoice: vi.fn() }}
+      >
+        <Header />
+      </ThemeContext.Provider>,
+    )
+  })
+
+  it('offers a skip link to the main content as the first stop', async () => {
+    const skip = screen.getByRole('link', { name: 'Skip to main content' })
+    expect(skip).toHaveAttribute('href', '#main-content')
+    await userEvent.tab()
+    expect(skip).toHaveFocus()
+  })
+
+  it('wraps Tab and Shift+Tab inside the open menu', async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    const toggle = screen.getByRole('button', { name: 'Close menu' })
+    const panel = document.getElementById(
+      toggle.getAttribute('aria-controls') ?? '',
+    )!
+    const first = panel.querySelector('a')!
+    expect(first).toHaveFocus()
+
+    // Shift+Tab from the first link lands on the close button…
+    await userEvent.tab({ shift: true })
+    expect(toggle).toHaveFocus()
+    // …and Tab from the close button comes back to the first link.
+    await userEvent.tab()
+    expect(first).toHaveFocus()
+
+    // Walking forward never leaves the panel and its close button.
+    for (let i = 0; i < 8; i++) {
+      await userEvent.tab()
+      const active = document.activeElement as HTMLElement
+      expect(panel.contains(active) || active === toggle).toBe(true)
+    }
+  })
+
+  it('gives the phone controls 44px targets', () => {
+    expect(screen.getByRole('button', { name: 'Open menu' }).className).toMatch(
+      /\bp-3\b/,
+    )
+    expect(
+      screen.getByRole('link', { name: utilityCta.label }).className,
+    ).toContain('min-h-[44px]')
+  })
+})
+
+describe('Header menu and the persistent CTA', () => {
+  it('closes the menu when Book a call is tapped with it open', async () => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })
+    render(
+      <ThemeContext.Provider
+        value={{ choice: 'dark', effective: 'dark', setChoice: vi.fn() }}
+      >
+        <Header />
+      </ThemeContext.Provider>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    await userEvent.click(screen.getByRole('link', { name: utilityCta.label }))
+    expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(document.body.style.overflow).toBe('')
+  })
+})

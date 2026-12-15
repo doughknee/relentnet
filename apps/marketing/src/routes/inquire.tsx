@@ -1,6 +1,8 @@
+import { useId, useRef, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { founders } from './about'
+import type { ChangeEvent, Dispatch, SetStateAction } from 'react'
 import { AgendaRow } from '@/components/AgendaRow'
 import { BookingBlock } from '@/components/BookingBlock'
 import { CtaLink } from '@/components/CtaLink'
@@ -30,13 +32,33 @@ const mailtoPrompts = [
   'Best way to reach me:',
 ]
 
-const mailtoSubject = 'Inquiry from [your company]'
+/** What a visitor has typed into the async note. Blank fields stay prompts. */
+export interface NoteAnswers {
+  company: string
+  slow: string
+  tools: string
+  reach: string
+}
 
-/** A mailto: with the subject and the three prompts filled in as body text. */
-function buildMailto() {
-  const subject = encodeURIComponent(mailtoSubject)
-  const body = encodeURIComponent(mailtoPrompts.join('\n\n'))
-  return `mailto:${siteConfig.contact.email}?subject=${subject}&body=${body}`
+const blankNote: NoteAnswers = { company: '', slow: '', tools: '', reach: '' }
+
+/** Subject, body, the mailto: built from them, and the plain text a visitor
+ *  copies when no mail app answers a mailto: link. */
+export function buildNote(answers: NoteAnswers = blankNote) {
+  const { email } = siteConfig.contact
+  const subject = `Inquiry from ${answers.company.trim() || '[your company]'}`
+  const body = [answers.slow, answers.tools, answers.reach]
+    .map((answer, i) => {
+      const text = answer.trim()
+      return text ? `${mailtoPrompts[i]}\n${text}` : mailtoPrompts[i]
+    })
+    .join('\n\n')
+  return {
+    subject,
+    body,
+    mailto: `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    text: `To: ${email}\nSubject: ${subject}\n\n${body}`,
+  }
 }
 
 export const inquiryContent = {
@@ -83,9 +105,131 @@ const PROOF_SLUG = 'cambridge-building-group'
 
 const mono = 'font-mono text-[11px] tracking-[0.26em] uppercase text-ink-muted'
 
+const fieldClass =
+  'block w-full border border-ink-faint bg-inset px-3.5 py-3 text-base text-ink placeholder:text-ink-faint transition-colors focus:border-gold-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-text'
+
+const noteFields: ReadonlyArray<{
+  key: keyof NoteAnswers
+  label: string
+  multiline?: boolean
+}> = [
+  { key: 'company', label: 'Your company' },
+  // The prompts themselves, so each label reads as the line it fills in.
+  { key: 'slow', label: mailtoPrompts[0], multiline: true },
+  { key: 'tools', label: mailtoPrompts[1] },
+  { key: 'reach', label: mailtoPrompts[2] },
+]
+
+/** The write-to-us card: the visitor drafts the note here, then sends it
+ *  through their mail app or copies it into webmail. Not a <form>: nothing is
+ *  posted anywhere, the note leaves only through the visitor's own mail. */
+function NoteComposer({
+  answers,
+  setAnswers,
+}: {
+  answers: NoteAnswers
+  setAnswers: Dispatch<SetStateAction<NoteAnswers>>
+}) {
+  const uid = useId()
+  const { email } = siteConfig.contact
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const note = buildNote(answers)
+  // The text on screen now, so a copy that resolves after an edit is not
+  // confirmed as the current note.
+  const latest = useRef(note.text)
+  latest.current = note.text
+
+  async function copyNote() {
+    const text = note.text
+    let result: 'copied' | 'failed' = 'copied'
+    try {
+      // Absent on http:// and in some in-app browsers.
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      if (!navigator.clipboard) throw new Error('no clipboard')
+      await navigator.clipboard.writeText(text)
+    } catch {
+      result = 'failed'
+    }
+    // Report only on the note still on screen; an edit since then reset it.
+    if (latest.current === text) setCopy(result)
+  }
+
+  return (
+    <>
+      <div
+        data-testid="mailto-preview"
+        className="border border-line bg-card p-5 mb-8 max-w-[560px] flex flex-col gap-4"
+      >
+        <div className="flex flex-col gap-2">
+          <p className={mono}>To: {email}</p>
+          <p className={`${mono} break-words`} data-testid="note-subject">
+            Subject: {note.subject}
+          </p>
+        </div>
+        {noteFields.map(({ key, label, multiline }) => {
+          const id = `${uid}-${key}`
+          const props = {
+            id,
+            value: answers[key],
+            maxLength: multiline ? 1000 : 120,
+            className: fieldClass,
+            onChange: (
+              e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+            ) => {
+              setAnswers((a) => ({ ...a, [key]: e.target.value }))
+              setCopy('idle')
+            },
+          }
+          return (
+            <div key={key}>
+              <label
+                htmlFor={id}
+                className="mb-1.5 block text-base text-ink-sub"
+              >
+                {label}
+              </label>
+              {multiline ? (
+                <textarea rows={3} {...props} />
+              ) : (
+                <input type="text" {...props} />
+              )}
+            </div>
+          )
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <CtaLink href={note.mailto} variant="outline" arrow>
+          Email us
+        </CtaLink>
+        <button
+          type="button"
+          onClick={() => void copyNote()}
+          className="chromatic-hover inline-flex items-center py-[17px] px-[30px] text-xs uppercase tracking-[0.15em] border border-line text-ink-sub hover:border-gold hover:text-gold-text transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        >
+          {copy === 'copied' ? 'Copied' : 'Copy note'}
+        </button>
+      </div>
+      <p
+        aria-live="polite"
+        data-testid="note-copy-status"
+        className="mt-3 min-h-6 text-base text-ink-muted"
+      >
+        {copy === 'copied'
+          ? 'Note copied. Paste it into a new email to ' + email + '.'
+          : copy === 'failed'
+            ? `Copying is blocked in this browser. Use Email us, or write to ${email} with your answers.`
+            : ''}
+      </p>
+    </>
+  )
+}
+
 function Contact() {
   const { phone, phoneFormatted, email, hours } = siteConfig.contact
-  const mailto = buildMailto()
+  // One draft for the page: the booking card's fallback Email us sends the
+  // same answers as the write-to-us card.
+  const [answers, setAnswers] = useState<NoteAnswers>(blankNote)
+  const { mailto } = buildNote(answers)
   const testimonial = caseStudies.find(
     (s) => s.slug === PROOF_SLUG,
   )?.testimonial
@@ -102,7 +246,7 @@ function Contact() {
       />
 
       {/* ── Hero: copy + agenda, booking block ── */}
-      <section className="relative pt-[112px] pb-[72px] md:pb-[104px] px-5 md:px-12 xl:px-20">
+      <section className="relative pt-10 min-[768px]:pt-[112px] pb-[72px] md:pb-[104px] px-5 md:px-12 xl:px-20">
         <div className="max-w-[1280px] mx-auto grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,540px)] gap-y-10 xl:gap-x-20 xl:gap-y-0 xl:grid-rows-[auto_1fr] items-start">
           <div>
             <Eyebrow className="animate-fade-in-up mb-7">
@@ -171,21 +315,7 @@ function Contact() {
               A few sentences is enough. We read every note and reply within one
               business day.
             </p>
-            <div
-              data-testid="mailto-preview"
-              className="border border-line bg-card p-5 mb-8 max-w-[560px] flex flex-col gap-2"
-            >
-              <p className={mono}>To: {email}</p>
-              <p className={mono}>Subject: {mailtoSubject}</p>
-              {mailtoPrompts.map((prompt) => (
-                <p key={prompt} className="text-base text-ink-sub pt-2">
-                  {prompt}
-                </p>
-              ))}
-            </div>
-            <CtaLink href={mailto} variant="outline" arrow>
-              Email us
-            </CtaLink>
+            <NoteComposer answers={answers} setAnswers={setAnswers} />
           </Reveal>
           <Reveal delay={100}>
             <p className={`${mono} mb-4`}>Reach us directly</p>

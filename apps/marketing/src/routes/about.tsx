@@ -98,7 +98,7 @@ function About() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative pt-[130px] pb-[90px] px-5 md:px-12 text-center">
+      <section className="relative pt-12 min-[768px]:pt-[130px] pb-[90px] px-5 md:px-12 text-center">
         <div className="max-w-[1000px] mx-auto">
           <Eyebrow className="animate-fade-in-up mb-8">About</Eyebrow>
           <h1

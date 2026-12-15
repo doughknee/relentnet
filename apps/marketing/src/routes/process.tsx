@@ -188,16 +188,19 @@ function PhaseTimeline() {
               }`}
             >
               {groupPhases.map((p) => (
-                <li
-                  key={p.number}
-                  className="border border-line bg-card p-5 flex flex-col gap-1.5"
-                >
-                  <span className="font-serif italic text-[26px] leading-8 text-gold-text">
-                    {p.number}
-                  </span>
-                  <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-ink-em">
-                    {p.label}
-                  </span>
+                <li key={p.number} className="flex">
+                  {/* Each tile jumps to its phase below. */}
+                  <a
+                    href={`#phase-${p.number}`}
+                    className="group flex-1 border border-line bg-card p-5 flex flex-col gap-1.5 transition-colors duration-300 hover:border-gold hover:bg-gold-tint focus-visible:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  >
+                    <span className="font-serif italic text-[26px] leading-8 text-gold-text">
+                      {p.number}
+                    </span>
+                    <span className="font-mono text-[11px] tracking-[0.26em] uppercase text-ink-em transition-colors group-hover:text-gold-text">
+                      {p.label}
+                    </span>
+                  </a>
                 </li>
               ))}
             </ol>
@@ -226,7 +229,7 @@ function Process() {
       />
 
       {/* ── Hero + phase timeline ── */}
-      <section className="relative pt-[112px] pb-[72px] md:pb-24 px-5 md:px-12 xl:px-20">
+      <section className="relative pt-10 min-[768px]:pt-[112px] pb-[72px] md:pb-24 px-5 md:px-12 xl:px-20">
         <div className="max-w-[1280px] mx-auto flex flex-col gap-14 items-center text-center">
           <div className="max-w-[900px] flex flex-col items-center">
             <Eyebrow className="animate-fade-in-up mb-7">How we work</Eyebrow>

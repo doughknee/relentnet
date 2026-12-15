@@ -14,7 +14,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={`Switch to ${effective === 'dark' ? 'light' : 'dark'} mode`}
-      className="cursor-pointer p-2 text-ink transition-colors hover:text-gold-text"
+      className="cursor-pointer inline-flex min-h-[44px] min-w-[44px] items-center justify-center min-[900px]:min-h-0 min-[900px]:min-w-0 p-2 text-ink transition-colors hover:text-gold-text"
     >
       {effective === 'dark' ? (
         <Sun className="size-[17px]" strokeWidth={1.5} />

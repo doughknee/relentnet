@@ -43,7 +43,10 @@ export function ProcessPhaseBlock({
   surface,
 }: ProcessPhaseBlockProps) {
   return (
-    <section className={surfaces[surface]}>
+    <section
+      id={`phase-${number}`}
+      className={`${surfaces[surface]} scroll-mt-24`}
+    >
       <div
         className={`${sectionInner} grid grid-cols-1 min-[1024px]:grid-cols-[330px_minmax(0,1fr)_320px] gap-10 min-[1024px]:gap-16 items-start`}
       >

@@ -97,7 +97,11 @@ function RootComponent() {
         <Header />
         {/* min-h keeps the footer below the fold while the route chunk
             mounts — otherwise it flashes at the top of the page on load. */}
-        <main className="min-h-screen">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-h-screen scroll-mt-24 outline-none"
+        >
           <Outlet />
         </main>
         <Footer />

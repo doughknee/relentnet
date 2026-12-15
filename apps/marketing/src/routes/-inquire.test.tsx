@@ -1,8 +1,10 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   Route,
+  buildNote,
   callAgenda,
   inquiryContent,
   inquiryNextSteps,
@@ -176,5 +178,158 @@ describe('proof', () => {
     const proof = within(screen.getByTestId('inquire-proof'))
     expect(proof.getByText(new RegExp(inquiryProofQuote))).toBeInTheDocument()
     expect(proof.getByText(/Jason Hall/)).toBeInTheDocument()
+  })
+})
+
+describe('async note composer', () => {
+  const emailUs = () =>
+    within(screen.getByTestId('mailto-preview').parentElement!).getByRole(
+      'link',
+      { name: 'Email us' },
+    )
+
+  it('builds the blank note with placeholder subject and bare prompts', () => {
+    const note = buildNote()
+    expect(note.subject).toBe('Inquiry from [your company]')
+    expect(note.mailto).toBe(
+      `mailto:${siteConfig.contact.email}?subject=Inquiry%20from%20%5Byour%20company%5D&body=` +
+        encodeURIComponent(
+          'What feels slow or manual:\n\nTools we use today:\n\nBest way to reach me:',
+        ),
+    )
+  })
+
+  it('puts typed answers into the subject, the mailto and the preview', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.type(screen.getByLabelText('Your company'), 'Acme Roofing')
+    await user.type(
+      screen.getByLabelText('What feels slow or manual:'),
+      'Quotes live in email',
+    )
+    await user.type(screen.getByLabelText('Tools we use today:'), 'QuickBooks')
+    await user.type(screen.getByLabelText('Best way to reach me:'), 'Phone')
+
+    expect(screen.getByTestId('note-subject')).toHaveTextContent(
+      'Subject: Inquiry from Acme Roofing',
+    )
+    const href = emailUs().getAttribute('href') ?? ''
+    expect(href).toContain('subject=Inquiry%20from%20Acme%20Roofing')
+    expect(href).toContain(
+      encodeURIComponent('What feels slow or manual:\nQuotes live in email'),
+    )
+    expect(href).toContain(
+      encodeURIComponent('Tools we use today:\nQuickBooks'),
+    )
+    expect(href).toContain(encodeURIComponent('Best way to reach me:\nPhone'))
+  })
+
+  it('renders no form: nothing is posted, the note leaves by mail', () => {
+    const { container } = renderPage()
+    expect(container.querySelector('form')).toBeNull()
+  })
+
+  it('copies the formatted note and confirms it politely', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn(() => Promise.resolve())
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+    renderPage()
+    await user.type(screen.getByLabelText('Your company'), 'Acme')
+    await user.click(screen.getByRole('button', { name: 'Copy note' }))
+
+    expect(writeText).toHaveBeenCalledWith(
+      `To: ${siteConfig.contact.email}\nSubject: Inquiry from Acme\n\n` +
+        'What feels slow or manual:\n\nTools we use today:\n\nBest way to reach me:',
+    )
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument()
+    const status = screen.getByTestId('note-copy-status')
+    expect(status).toHaveAttribute('aria-live', 'polite')
+    expect(status).toHaveTextContent('Note copied')
+
+    // Editing again resets the button.
+    await user.type(screen.getByLabelText('Tools we use today:'), 'X')
+    expect(
+      screen.getByRole('button', { name: 'Copy note' }),
+    ).toBeInTheDocument()
+  })
+
+  it('says how to send it when the clipboard is unavailable', async () => {
+    const user = userEvent.setup()
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: () => Promise.reject(new Error('denied')),
+      },
+      configurable: true,
+    })
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Copy note' }))
+    expect(screen.getByTestId('note-copy-status')).toHaveTextContent(
+      `Copying is blocked in this browser. Use Email us, or write to ${siteConfig.contact.email}`,
+    )
+  })
+})
+
+describe('async note composer: one draft, no stale confirmations', () => {
+  it('sends the same answers from the booking card fallback', async () => {
+    siteConfig.contact.booking.handle = undefined
+    const user = userEvent.setup()
+    renderPage()
+    await user.type(screen.getByLabelText('Your company'), 'Acme')
+    const fallback = within(screen.getByTestId('booking-fallback')).getByRole(
+      'link',
+      { name: 'Email us' },
+    )
+    expect(fallback.getAttribute('href')).toContain(
+      'subject=Inquiry%20from%20Acme',
+    )
+  })
+
+  it('does not confirm a copy the visitor has since edited', async () => {
+    const user = userEvent.setup()
+    let resolve = () => {}
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: () =>
+          new Promise<void>((r) => {
+            resolve = r
+          }),
+      },
+      configurable: true,
+    })
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Copy note' }))
+    await user.type(screen.getByLabelText('Your company'), 'Acme')
+    resolve()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Copy note' }),
+      ).toBeInTheDocument(),
+    )
+    expect(screen.getByTestId('note-copy-status')).toBeEmptyDOMElement()
+  })
+})
+
+describe('async note composer: late clipboard failures', () => {
+  it('ignores a failure for a note the visitor has since edited', async () => {
+    const user = userEvent.setup()
+    let reject = () => {}
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: () =>
+          new Promise<void>((_, r) => {
+            reject = () => r(new Error('denied'))
+          }),
+      },
+      configurable: true,
+    })
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Copy note' }))
+    await user.type(screen.getByLabelText('Your company'), 'Acme')
+    reject()
+    await new Promise((r) => setTimeout(r, 0))
+    expect(screen.getByTestId('note-copy-status')).toBeEmptyDOMElement()
   })
 })

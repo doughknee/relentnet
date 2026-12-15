@@ -282,6 +282,9 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
 
   const formHeading = useRef<HTMLHeadingElement>(null)
   const doneHeading = useRef<HTMLHeadingElement>(null)
+  const timesGroup = useRef<HTMLDivElement>(null)
+  /** Set by Change time, so focus goes back to the picked time. */
+  const returning = useRef(false)
 
   const getFetch = () => (fetcher.current ??= pickFetch())
 
@@ -365,6 +368,14 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   useEffect(() => {
     if (step === 'form') formHeading.current?.focus()
     if (step === 'done') doneHeading.current?.focus()
+    if (step === 'pick' && returning.current) {
+      returning.current = false
+      const group = timesGroup.current
+      ;(
+        group?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+        group?.querySelector<HTMLElement>('button')
+      )?.focus()
+    }
   }, [step])
 
   function chooseLength(len: number) {
@@ -462,9 +473,27 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   const days = groupByDay(slotsByLength[length] ?? [], zone)
   const activeDay = days.find((d) => d.key === day) ?? days.at(0)
 
+  const pickedLabel = picked && `${longWhen(picked, zone)} · ${length} minutes`
+
+  // One polite region, first child of both step roots (each a div), so React
+  // keeps the same node across pick, form and done and a screen reader hears
+  // every change, not only the moved focus.
+  const stepAnnouncer = (
+    <p aria-live="polite" data-testid="booking-step" className="sr-only">
+      {step === 'done' && booked
+        ? `Call booked. Invite sent to ${bookedEmail}.`
+        : step === 'form' && pickedLabel
+          ? `Selected ${pickedLabel}. Enter your details.`
+          : step === 'pick' && picked
+            ? 'Pick another time.'
+            : ''}
+    </p>
+  )
+
   if (step === 'done' && booked) {
     return (
       <div data-testid="booking-confirmation">
+        {stepAnnouncer}
         <h2
           ref={doneHeading}
           tabIndex={-1}
@@ -494,10 +523,9 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
     )
   }
 
-  const pickedLabel = picked && `${longWhen(picked, zone)} · ${length} minutes`
-
   return (
     <div data-testid="booking-live">
+      {stepAnnouncer}
       <h2 className="font-serif text-[28px] leading-tight">{settings.title}</h2>
       <p className="mt-3 text-base font-light leading-6 text-ink-sub">
         {settings.intro}
@@ -515,11 +543,14 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
           <p className={`mt-2 ${mono}`}>{pickedLabel}</p>
           <button
             type="button"
+            // A booking in flight can still land: no changing time under it.
+            disabled={isPosting}
             onClick={() => {
+              returning.current = true
               setStep('pick')
               setFormNotice(null)
             }}
-            className={`mt-2 text-base text-gold-text hover:underline underline-offset-4 ${focusRing}`}
+            className={`mt-1 inline-flex min-h-[44px] items-center text-base text-gold-text hover:underline underline-offset-4 disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
           >
             Change time
           </button>
@@ -613,7 +644,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
                   type="button"
                   aria-pressed={len === length}
                   onClick={() => chooseLength(len)}
-                  className={`px-4 py-2 font-mono text-[11px] tracking-[0.2em] uppercase border transition-colors ${focusRing} ${
+                  className={`min-h-[44px] px-4 py-2 font-mono text-[11px] tracking-[0.2em] uppercase border transition-colors ${focusRing} ${
                     len === length
                       ? 'bg-gold border-gold text-gold-ink'
                       : 'border-line text-ink-sub hover:border-gold'
@@ -657,7 +688,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
                       setDay(d.key)
                       setPickNotice(null)
                     }}
-                    className={`shrink-0 min-w-[72px] border px-3 py-2.5 text-center transition-colors ${focusRing} ${
+                    className={`shrink-0 min-h-[44px] min-w-[72px] border px-3 py-2.5 text-center transition-colors ${focusRing} ${
                       d.key === activeDay?.key
                         ? 'bg-gold border-gold text-gold-ink'
                         : 'border-line text-ink hover:border-gold'
@@ -675,6 +706,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
 
               {activeDay && (
                 <div
+                  ref={timesGroup}
                   role="group"
                   aria-label={`Times on ${dayNumber(activeDay.times[0], zone)}`}
                   className="mt-4 grid max-h-[272px] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-4"
@@ -689,7 +721,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
                         setPickNotice(null)
                         setStep('form')
                       }}
-                      className={`border px-2 py-3 text-base transition-colors ${focusRing} ${
+                      className={`min-h-[44px] border px-2 py-3 text-base transition-colors ${focusRing} ${
                         iso === picked
                           ? 'bg-gold border-gold text-gold-ink'
                           : 'border-line text-ink hover:border-gold'

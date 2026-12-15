@@ -136,6 +136,7 @@ export const steps = [
   {
     num: 'i.',
     title: 'Diagnose',
+    phase: '01',
     description:
       'A $2,000 diagnostic maps how work actually moves through your business, and where it stalls.',
     note: 'Deliverable: workflow map + priority list',
@@ -143,6 +144,7 @@ export const steps = [
   {
     num: 'ii.',
     title: 'Build',
+    phase: '03',
     description:
       'If software is the answer, we design and build it. If it isn’t, we say so: connect, simplify, or don’t build.',
     note: 'Deliverable: the system, or the no-build case',
@@ -150,6 +152,7 @@ export const steps = [
   {
     num: 'iii.',
     title: 'Run',
+    phase: '05',
     description:
       'Hosting and monitoring on infrastructure you control, plus fixes and improvements on a monthly retainer.',
     note: 'Ongoing: hosting, support, iteration',
@@ -924,7 +927,7 @@ function HomeComponent() {
                       aria-controls="case-panel"
                       tabIndex={selected ? 0 : -1}
                       onClick={() => setActiveTab(i)}
-                      className={`relative font-mono text-[11px] tracking-[0.14em] uppercase px-[18px] py-[11px] cursor-pointer border whitespace-nowrap transition-colors duration-200 ${
+                      className={`relative min-h-[44px] font-mono text-[11px] tracking-[0.14em] uppercase px-[18px] py-[11px] cursor-pointer border whitespace-nowrap transition-colors duration-200 ${
                         selected
                           ? 'border-transparent text-gold-text'
                           : // Was ink-muted to ink-sub and nothing else, which
@@ -1141,27 +1144,38 @@ function HomeComponent() {
                   {/* Pointer, not mouse: this has to answer a pen as well.
                       Leaving is handled once on the row, so travelling between
                       two steps never blanks the axis in between. */}
+                  {/* Focus lights the axis the way hover does: the title
+                      links to its phase on /process, so a keyboard has a
+                      stop on each step. */}
                   <div
                     className="group"
                     onPointerEnter={() => setActiveStep(i)}
+                    onFocus={() => setActiveStep(i)}
+                    onBlur={() => setActiveStep(null)}
                   >
-                    <span className="inline-block font-serif italic text-xl text-gold-text transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:text-gold-bright group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                    <span className="inline-block font-serif italic text-xl text-gold-text transition-all duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:text-gold-bright group-hover:-translate-y-0.5 group-focus-within:text-gold-bright group-focus-within:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-focus-within:translate-y-0">
                       {step.num}
                     </span>
                     <h3 className="font-serif text-[38px] mt-3 mb-3.5">
-                      {step.title}
+                      <Link
+                        to="/process"
+                        hash={`phase-${step.phase}`}
+                        className="transition-colors duration-300 hover:text-gold-text focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                      >
+                        {step.title}
+                      </Link>
                     </h3>
                     {/* The rule the axis tick would draw if it reached this
                         far: same gesture, drawn from the left as the step is
                         read. */}
                     <span
                       aria-hidden="true"
-                      className="block h-px w-full max-w-[120px] bg-gold origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-x-100 motion-reduce:transition-none mb-3.5 -mt-1"
+                      className="block h-px w-full max-w-[120px] bg-gold origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-x-100 group-focus-within:scale-x-100 motion-reduce:transition-none mb-3.5 -mt-1"
                     />
                     <p className="text-base leading-6 text-ink-sub">
                       {step.description}
                     </p>
-                    <p className="mt-5 text-xs tracking-[0.08em] uppercase text-ink-sub transition-colors duration-500 group-hover:text-gold-text">
+                    <p className="mt-5 text-xs tracking-[0.08em] uppercase text-ink-sub transition-colors duration-500 group-hover:text-gold-text group-focus-within:text-gold-text">
                       {step.note}
                     </p>
                   </div>

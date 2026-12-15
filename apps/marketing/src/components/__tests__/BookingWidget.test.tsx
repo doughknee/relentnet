@@ -334,3 +334,87 @@ describe('BookingWidget', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 })
+
+describe('BookingWidget touch and screen-reader ergonomics', () => {
+  it('gives every pick control a 44px target', async () => {
+    mockApi()
+    renderWidget()
+    await screen.findByRole('button', { name: '9:00 AM' })
+    const controls = [
+      ...within(
+        screen.getByRole('group', { name: 'Call length' }),
+      ).getAllByRole('button'),
+      ...within(screen.getByRole('group', { name: 'Pick a day' })).getAllByRole(
+        'button',
+      ),
+      ...within(screen.getByRole('group', { name: /Times on/ })).getAllByRole(
+        'button',
+      ),
+    ]
+    for (const control of controls) {
+      expect(control.className).toContain('min-h-[44px]')
+    }
+  })
+
+  it('announces each step in one polite region that stays mounted', async () => {
+    const user = userEvent.setup()
+    mockApi()
+    renderWidget()
+    await screen.findByRole('button', { name: '9:00 AM' })
+    const region = screen.getByTestId('booking-step')
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toBeEmptyDOMElement()
+
+    await pickFirstTime(user)
+    expect(screen.getByTestId('booking-step')).toBe(region)
+    expect(region).toHaveTextContent(
+      /^Selected .*30 minutes\. Enter your details\.$/,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Change time' }).className,
+    ).toContain('min-h-[44px]')
+
+    await fillAndSubmit(user)
+    await screen.findByTestId('booking-confirmation')
+    expect(screen.getByTestId('booking-step')).toBe(region)
+    expect(region).toHaveTextContent(
+      'Call booked. Invite sent to ann@acme.com.',
+    )
+  })
+})
+
+describe('BookingWidget Change time', () => {
+  it('returns focus to the picked time and says so', async () => {
+    const user = userEvent.setup()
+    mockApi()
+    renderWidget()
+    await pickFirstTime(user)
+    await user.click(screen.getByRole('button', { name: 'Change time' }))
+    const time = await screen.findByRole('button', { name: '9:00 AM' })
+    await waitFor(() => expect(time).toHaveFocus())
+    expect(screen.getByTestId('booking-step')).toHaveTextContent(
+      'Pick another time.',
+    )
+  })
+})
+
+describe('BookingWidget Change time, later slot and in-flight booking', () => {
+  it('returns focus to the picked time, not the first one', async () => {
+    const user = userEvent.setup()
+    mockApi()
+    renderWidget()
+    await user.click(await screen.findByRole('button', { name: '9:30 AM' }))
+    await user.click(screen.getByRole('button', { name: 'Change time' }))
+    const time = await screen.findByRole('button', { name: '9:30 AM' })
+    await waitFor(() => expect(time).toHaveFocus())
+  })
+
+  it('cannot change time while the booking is being sent', async () => {
+    const user = userEvent.setup()
+    mockApi({ post: () => new Promise<Response>(() => {}) })
+    renderWidget()
+    await pickFirstTime(user)
+    await fillAndSubmit(user)
+    expect(screen.getByRole('button', { name: 'Change time' })).toBeDisabled()
+  })
+})
