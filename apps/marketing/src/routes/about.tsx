@@ -98,7 +98,7 @@ function About() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative pt-12 min-[768px]:pt-[130px] pb-[90px] px-5 md:px-12 text-center">
+      <section className="relative pt-12 min-[768px]:pt-[130px] pb-12 md:pb-[72px] px-5 md:px-12 text-center">
         <div className="max-w-[1000px] mx-auto">
           <Eyebrow className="animate-fade-in-up mb-8">About</Eyebrow>
           <h1
@@ -111,7 +111,7 @@ function About() {
             </span>
           </h1>
           <p
-            className="animate-fade-in-up mt-9 mx-auto max-w-[580px] text-ink-sub text-[17px] font-light leading-[1.6]"
+            className="animate-fade-in-up mt-6 md:mt-8 mx-auto max-w-[580px] text-ink-sub text-[17px] font-light leading-[1.6]"
             style={{ animationDelay: '180ms' }}
           >
             RelentNet is Brandon Harris and Daniel Velez. We met playing video

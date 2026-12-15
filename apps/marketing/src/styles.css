@@ -17,8 +17,8 @@
 
   --th-ink: #191713;
   --th-ink-sub: #54504a;
-  --th-ink-muted: #6c6a63;
-  --th-ink-faint: #6f6d62;
+  --th-ink-muted: #625f58;
+  --th-ink-faint: #666359;
   --th-ink-em: #0d0b08;
 
   --th-line: rgba(20, 16, 8, 0.12);
@@ -47,8 +47,8 @@
      longer than one line must use this or brighter; muted/faint are for
      single-line caps metadata only. */
   --th-ink-sub: #c6c1b6;
-  --th-ink-muted: #8f8a82;
-  --th-ink-faint: #86817a;
+  --th-ink-muted: #a29d94;
+  --th-ink-faint: #938e86;
   --th-ink-em: #f7f3ea;
 
   /* Contrast floor: below ~0.2 alpha over #0a0908, hairlines fall under
@@ -58,6 +58,14 @@
   --th-watermark: rgba(255, 250, 240, 0.05);
   --th-ghost: rgba(255, 250, 240, 0.28);
   --th-gold-text: #cbab45;
+}
+
+/* Match the narrower display face while the existing web font loads.
+   Otherwise the fallback adds a line to the story and jumps the image. */
+@font-face {
+  font-family: 'Instrument Serif fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 80%;
 }
 
 /* ── Tailwind theme tokens ── */
@@ -97,7 +105,7 @@
 
   /* Type */
   --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-serif: 'Instrument Serif', 'Instrument Serif fallback', Georgia, serif;
   --font-brand: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -112,6 +120,18 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
 }
 
@@ -157,6 +177,15 @@
   animation: fadeIn 0.25s ease forwards;
 }
 
+/* Before the engine positions its canvas, its default 2:1 aspect ratio
+   can move an initial hash target by half the viewport width. */
+#tsparticles {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
 /* The particle engine initializes async and its canvas used to pop in
    fully-formed ~half a second after first paint. Bloom it instead. */
 #tsparticles canvas {
@@ -184,6 +213,8 @@
    fine warm hairlines, painted as the page wrapper's own background so it
    sits behind every section. */
 .page-grid {
+  /* Keep the negative particle layer above the grid and below all content. */
+  isolation: isolate;
   background-image:
     linear-gradient(to right, rgba(20, 16, 8, 0.05) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(20, 16, 8, 0.05) 1px, transparent 1px),
@@ -279,6 +310,7 @@
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

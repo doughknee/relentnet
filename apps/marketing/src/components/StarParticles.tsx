@@ -1,19 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
 import Particles, { initParticlesEngine } from '@tsparticles/react'
 import { loadSlim } from '@tsparticles/slim'
 
 import type { ISourceOptions } from '@tsparticles/engine'
 
 const StarParticles = () => {
+  const reducedMotion = useReducedMotion()
   const [init, setInit] = useState(false)
 
   useEffect(() => {
+    if (reducedMotion) return
     initParticlesEngine(async (engine) => {
       await loadSlim(engine)
     }).then(() => {
       setInit(true)
     })
-  }, [])
+  }, [reducedMotion])
 
   const particlesLoaded = async (): Promise<void> => {
     // container loaded
@@ -97,7 +100,7 @@ const StarParticles = () => {
     [],
   )
 
-  if (init) {
+  if (init && !reducedMotion) {
     return (
       <Particles
         id="tsparticles"

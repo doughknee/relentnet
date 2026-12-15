@@ -1,32 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 
-/**
- * Reveal-on-scroll hook backed by IntersectionObserver.
- *
- * Attach `ref` to the section element. When the section first crosses
- * the threshold of the viewport, `isRevealed` flips to true and stays true
- * for the lifetime of the component. The observer disconnects after the
- * first reveal so this is cheap to use on many sections.
- *
- * Matches the pattern already used in `routes/index.tsx` and
- * `routes/process.tsx`. Extracted so detail-page components can share it
- * without duplicating IntersectionObserver wiring across files.
- */
-export function useReveal(threshold = 0.15) {
-  const ref = useRef<HTMLElement>(null)
+export function useReveal(threshold = 0) {
+  const ref = useRef<HTMLDivElement>(null)
   const [isRevealed, setIsRevealed] = useState(false)
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (
+      !el ||
+      typeof IntersectionObserver === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    // Already visible on mount (including scroll restoration): no entrance.
+    if (el.getBoundingClientRect().top < window.innerHeight) return
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setIsRevealed(true)
           io.disconnect()
+          // Decide once. Toggling the animation selector on blur replays it.
+          if (!el.closest(':target') && !el.matches(':focus-within')) {
+            setIsRevealed(true)
+          }
         }
       },
-      { threshold },
+      { threshold, rootMargin: '0px 0px 120px' },
     )
     io.observe(el)
     return () => io.disconnect()

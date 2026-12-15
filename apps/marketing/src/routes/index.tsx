@@ -386,7 +386,7 @@ function StatValue({
   useMotionValueEvent(count, 'animationComplete', () => setDisplay(value))
 
   useEffect(() => {
-    if (!hydrated) return
+    if (!hydrated || reducedMotion) return
     if (!inView) {
       setDisplay(0)
       return
@@ -395,7 +395,7 @@ function StatValue({
     lastDigitUpdate.current = 0
     setDisplay(0)
     const controls = animate(count, value, {
-      duration: reducedMotion ? 0.01 : duration,
+      duration,
       ease,
     })
     return () => controls.stop()
@@ -407,16 +407,27 @@ function StatValue({
           inline-flex, so the prefix is a flex item and its trailing whitespace
           is trimmed like any other, which ran "Since" into "2022". */}
       {prefix ? <span className="whitespace-pre">{prefix}</span> : null}
-      <AnimateNumber
-        locales="en-US"
-        format={
-          numberFormat as React.ComponentProps<typeof AnimateNumber>['format']
-        }
-        transition={closing ? finalReel : REEL_TRANSITION}
-        className="tabular-nums"
-      >
-        {display}
-      </AnimateNumber>
+      <span className="sr-only">
+        {new Intl.NumberFormat('en-US', numberFormat).format(value)}
+      </span>
+      <span aria-hidden="true" className="inline-flex">
+        {hydrated && reducedMotion ? (
+          new Intl.NumberFormat('en-US', numberFormat).format(value)
+        ) : (
+          <AnimateNumber
+            locales="en-US"
+            format={
+              numberFormat as React.ComponentProps<
+                typeof AnimateNumber
+              >['format']
+            }
+            transition={closing ? finalReel : REEL_TRANSITION}
+            className="tabular-nums"
+          >
+            {display}
+          </AnimateNumber>
+        )}
+      </span>
       {suffix ? <span className="text-gold-text">{suffix}</span> : null}
     </span>
   )
@@ -752,17 +763,19 @@ function HomeComponent() {
                 the ledger below it. */}
             <dl className="mt-8 w-full">
               {cambridgeProof.rows.map((row, i) => (
-                <Reveal key={row.label} delay={80 + i * 90}>
-                  <div className="grid grid-cols-1 min-[640px]:grid-cols-[130px_1fr] gap-x-6 gap-y-2 border-t border-line py-5">
-                    <dt
-                      className={`${monoLabel} text-gold-text min-[640px]:pt-1`}
-                    >
-                      {row.label}
-                    </dt>
-                    <dd className="text-base leading-6 text-ink-sub">
-                      {row.body}
-                    </dd>
-                  </div>
+                <Reveal
+                  key={row.label}
+                  delay={80 + i * 90}
+                  className="grid grid-cols-1 min-[640px]:grid-cols-[130px_1fr] gap-x-6 gap-y-2 border-t border-line py-5"
+                >
+                  <dt
+                    className={`${monoLabel} text-gold-text min-[640px]:pt-1`}
+                  >
+                    {row.label}
+                  </dt>
+                  <dd className="text-base leading-6 text-ink-sub">
+                    {row.body}
+                  </dd>
                 </Reveal>
               ))}
             </dl>
@@ -816,73 +829,66 @@ function HomeComponent() {
               sheet instead of across a grid. Rules do the work of boxes. */}
           <dl className="border-b border-line">
             {ledger.map((stat, i) => (
-              <Reveal key={stat.label} delay={i * 90}>
-                {/* Hovering runs the leader: a gold line draws from the label
-                    out to the figure, a wash comes up under it, and the row
-                    leans into the gesture. Bleeding the padding past the text
-                    lets the wash wrap the row rather than stop at the glyphs. */}
-                <div className="group relative -mx-4 min-[768px]:-mx-7 px-4 min-[768px]:px-7 border-t border-line grid grid-cols-[1fr_auto] grid-rows-[auto_1fr] gap-x-6 min-[768px]:gap-x-12 py-8 min-[768px]:py-10">
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-[linear-gradient(90deg,rgba(203,171,69,0.09),rgba(203,171,69,0.02)_45%,transparent_75%)]"
-                  />
-
-                  {/* Label and description stack into one left-hand block with
+              <Reveal
+                key={stat.label}
+                delay={i * 90}
+                className="group relative hover:bg-gold-tint -mx-4 min-[768px]:-mx-7 px-4 min-[768px]:px-7 border-t border-line grid grid-cols-[1fr_auto] grid-rows-[auto_1fr] gap-x-6 min-[768px]:gap-x-12 py-8 min-[768px]:py-10"
+              >
+                {/* Label and description stack into one left-hand block with
                       the figure centred against it. Baseline-aligning the two
                       columns instead hung the tiny label off the figure's
                       baseline and left the top of every row empty. */}
-                  <dt className="col-start-1 row-start-1 flex items-baseline gap-4 min-[768px]:gap-6 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-x-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
-                    <span className="font-mono text-[11px] text-gold-deep tabular-nums group-hover:text-gold-text transition-colors duration-500">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span
-                      className={`font-mono tracking-[0.2em] uppercase transition-colors duration-500 group-hover:text-gold-text ${
-                        i === 0
-                          ? 'text-[12px] text-gold-text font-medium'
-                          : 'text-[11px] text-ink-muted'
-                      }`}
-                    >
-                      {stat.label}
-                    </span>
-                    {/* The leader: a drafting sheet runs one from the label out
+                <dt className="col-start-1 row-start-1 flex items-baseline gap-4 min-[768px]:gap-6 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-x-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+                  <span className="font-mono text-[11px] text-ink-muted tabular-nums group-hover:text-gold-text transition-colors duration-500">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span
+                    className={`font-mono tracking-[0.2em] uppercase transition-colors duration-500 group-hover:text-gold-text ${
+                      i === 0
+                        ? 'text-[12px] text-gold-text font-medium'
+                        : 'text-[11px] text-ink-muted'
+                    }`}
+                  >
+                    {stat.label}
+                  </span>
+                  {/* The leader: a drafting sheet runs one from the label out
                         to its value, which is exactly the gutter this layout
                         would otherwise leave empty. Faint at rest, gold on
                         hover, drawn from the label toward the figure. */}
-                    <span
-                      aria-hidden="true"
-                      className="relative hidden min-[560px]:block flex-1 self-center h-px bg-line-faint"
-                    >
-                      <span className="absolute inset-0 bg-gold origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none" />
-                    </span>
-                  </dt>
-
-                  {/* The hero keeps its extra weight, since one figure carrying
-                      the section is what stopped the others reading as weak. */}
-                  <dd
-                    className={`col-start-2 row-start-1 row-span-2 self-center font-serif leading-[0.85] whitespace-nowrap text-right ${
-                      i === 0
-                        ? 'text-[clamp(46px,7vw,96px)] text-ink-em'
-                        : 'text-[clamp(34px,4.6vw,62px)] text-gold-text'
-                    }`}
+                  <span
+                    aria-hidden="true"
+                    className="relative hidden min-[560px]:block flex-1 self-center h-px bg-line-faint"
                   >
-                    <StatValue
-                      value={stat.value}
-                      prefix={stat.prefix}
-                      suffix={stat.suffix}
-                      format={stat.format}
-                      duration={
-                        i === 0 ? COUNT_DURATION : SUPPORTING_COUNT_DURATION
-                      }
-                    />
-                  </dd>
+                    <span className="absolute inset-0 bg-gold origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none" />
+                  </span>
+                </dt>
 
-                  {/* self-start against a 1fr track: the figure spans both rows,
+                {/* The hero keeps its extra weight, since one figure carrying
+                      the section is what stopped the others reading as weak. */}
+                <dd
+                  className={`col-start-2 row-start-1 row-span-2 self-center font-serif leading-[0.85] whitespace-nowrap text-right ${
+                    i === 0
+                      ? 'text-[clamp(46px,7vw,96px)] text-ink-em'
+                      : 'text-[clamp(34px,4.6vw,62px)] text-gold-text'
+                  }`}
+                >
+                  <StatValue
+                    value={stat.value}
+                    prefix={stat.prefix}
+                    suffix={stat.suffix}
+                    format={stat.format}
+                    duration={
+                      i === 0 ? COUNT_DURATION : SUPPORTING_COUNT_DURATION
+                    }
+                  />
+                </dd>
+
+                {/* self-start against a 1fr track: the figure spans both rows,
                       so letting the track stretch pushed the description a
                       different distance from its label in every row. */}
-                  <dd className="col-start-1 row-start-2 self-start mt-3 max-w-[560px] text-base font-light text-ink-sub leading-6 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-x-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
-                    {stat.description}
-                  </dd>
-                </div>
+                <dd className="col-start-1 row-start-2 self-start mt-3 max-w-[560px] text-base font-light text-ink-sub leading-6 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:translate-x-1.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
+                  {stat.description}
+                </dd>
               </Reveal>
             ))}
           </dl>

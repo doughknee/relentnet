@@ -247,7 +247,7 @@ function Contact() {
 
       {/* ── Hero: copy + agenda, booking block ── */}
       <section className="relative pt-10 min-[768px]:pt-[112px] pb-[72px] md:pb-[104px] px-5 md:px-12 xl:px-20">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,540px)] gap-y-10 xl:gap-x-20 xl:gap-y-0 xl:grid-rows-[auto_1fr] items-start">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,540px)] gap-y-7 xl:gap-x-20 xl:gap-y-0 xl:grid-rows-[auto_1fr] items-start">
           <div>
             <Eyebrow className="animate-fade-in-up mb-7">
               Start a conversation
@@ -269,10 +269,7 @@ function Contact() {
 
           {/* Beside the copy on wide screens, between copy and agenda when
               stacked, as in the mobile frame. */}
-          <div
-            className="animate-fade-in-up xl:col-start-2 xl:row-start-1 xl:row-span-2"
-            style={{ animationDelay: '200ms' }}
-          >
+          <div className="min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-2">
             <BookingBlock founder={founders[0]} mailto={mailto} />
           </div>
 

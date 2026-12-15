@@ -21,9 +21,8 @@ interface GlanceRow {
 
 /**
  * Detail-page body: a sticky "At a glance" rail beside the long-form article.
- * The rail holds only the facts card and the Diagnostic CTA, so it fits a
- * 900px viewport while sticky. Below `lg` it collapses into a sticky bar
- * with a toggle and a compact CTA.
+ * Keep the Diagnostic within reach immediately after outcomes, even on
+ * shorter desktops where the client facts can fill the rest of the rail.
  */
 export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
   const [isOpen, setIsOpen] = useState(false)
@@ -57,7 +56,15 @@ export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
   return (
     <section className="relative z-10 px-6 md:px-12 pb-14 lg:pt-20 lg:pb-24 border-t border-line-faint">
       <div className="max-w-7xl mx-auto grid grid-cols-1 gap-8 lg:grid-cols-[320px_minmax(0,680px)] lg:gap-24">
-        <aside className="sticky top-[60px] min-[900px]:top-20 lg:top-28 z-30 lg:z-auto self-start -mx-6 md:-mx-12 lg:mx-0 bg-page lg:bg-transparent">
+        <aside className="sticky top-[61px] min-[900px]:top-20 lg:top-28 z-30 lg:z-auto self-start -mx-6 md:-mx-12 lg:mx-0 bg-page lg:bg-transparent">
+          <div className="hidden lg:flex flex-col items-start gap-4 mb-8">
+            <p className="font-serif text-[26px] leading-8 text-ink-em">
+              Where does your workflow slow down?
+            </p>
+            <CtaLink to="/diagnostic" arrow>
+              See the Diagnostic
+            </CtaLink>
+          </div>
           <div className="border-b border-line-faint lg:border lg:bg-card">
             <div className="flex items-center justify-between gap-3 bg-card px-6 md:px-12 py-2.5 lg:px-6 lg:py-5 border-b border-line-faint">
               <button
@@ -80,7 +87,7 @@ export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
                 to="/diagnostic"
                 className="lg:hidden chromatic-hover inline-flex min-h-[44px] items-center bg-gold text-gold-ink px-3.5 py-3 text-center text-xs leading-5 tracking-[0.1em] uppercase font-medium transition-all duration-300 hover:bg-ink-em hover:text-page"
               >
-                Start a Diagnostic
+                See the Diagnostic
               </Link>
             </div>
             <dl
@@ -104,15 +111,6 @@ export function CaseStudyStoryLayout({ study }: CaseStudyStoryLayoutProps) {
                 ) : null,
               )}
             </dl>
-          </div>
-
-          <div className="hidden lg:flex flex-col items-start gap-4 mt-10">
-            <p className="font-serif text-[26px] leading-8 text-ink-em">
-              Ready to diagnose your friction?
-            </p>
-            <CtaLink to="/diagnostic" arrow>
-              Start a Diagnostic
-            </CtaLink>
           </div>
         </aside>
 

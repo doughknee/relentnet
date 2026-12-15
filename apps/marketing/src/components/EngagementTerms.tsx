@@ -133,7 +133,7 @@ export function EngagementTerms({
   id,
 }: EngagementTermsProps) {
   return (
-    <section id={id} className={`${surfaces[surface]} scroll-mt-20`}>
+    <section id={id} className={`${surfaces[surface]} scroll-mt-24`}>
       <div className={sectionInner}>
         <SectionHead eyebrow="How engagements work" lead={intro}>
           What it costs,{' '}

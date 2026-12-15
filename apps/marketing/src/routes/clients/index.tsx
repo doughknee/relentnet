@@ -6,6 +6,7 @@ import { ProofStat } from '@/components/ProofStat'
 import { Reveal } from '@/components/Reveal'
 import { leadClass, sectionInner, surfaces } from '@/components/SectionHead'
 import { CaseStudyCard } from '@/components/clients/CaseStudyCard'
+import { studies } from '@/data/clientStories'
 import { proofStats } from '@/data/proof'
 import { seo } from '@/lib/seo'
 
@@ -20,66 +21,7 @@ export const Route = createFileRoute('/clients/')({
   component: ClientsIndex,
 })
 
-export const studies = [
-  {
-    slug: 'cambridge-building-group',
-    name: 'Cambridge Building Group',
-    industry: 'Commercial construction',
-    systemType: 'Marketing site + AP automation',
-    headline: 'Invoices that file themselves.',
-    outcome:
-      'A credibility-first front door, plus an AP pipeline that reads vendor invoices, routes PM approval, and posts them to QuickBooks with the PDF and project attached.',
-    statValue: 'Email → QBO',
-    statDesc: 'Hands-off invoice pipeline across hundreds of active projects.',
-    image: '/case-studies/cambridge-building-group/hero.webp',
-    imageHeight: 1000,
-    imageAlt: 'Cambridge Building Group site',
-  },
-  {
-    slug: 'scrollr',
-    name: 'Scrollr',
-    industry: 'Consumer software',
-    systemType: 'Cross-platform desktop product',
-    headline: 'From brittle extension to real product.',
-    outcome:
-      'A complete rebuild: native desktop app, decoupled architecture, and a plugin model that lets new data sources ship without touching the core.',
-    statValue: '1 → 3',
-    statDesc:
-      'One Chrome extension became native apps on macOS, Windows, and Linux.',
-    image: '/case-studies/scrollr/hero-sports-dark.webp',
-    imageHeight: 954,
-    imageAlt: 'Scrollr desktop ticker',
-  },
-  {
-    slug: 'courtcommand',
-    name: 'CourtCommand',
-    industry: 'Sports technology',
-    systemType: 'Real-time tournament platform',
-    headline: 'Live pickleball, one operating layer.',
-    outcome:
-      'Tournaments, leagues, live scoring, and broadcast overlays on a Go + Redis core built to stay in sync under game-day pressure.',
-    statValue: '170+',
-    statDesc: 'API endpoints behind brackets, scoring, and broadcast graphics.',
-    image: '/case-studies/courtcommand/hero.webp',
-    imageHeight: 1000,
-    imageAlt: 'CourtCommand platform',
-  },
-  {
-    slug: 'vm-homes',
-    name: 'VM Homes',
-    industry: 'Real estate',
-    systemType: 'MLS-integrated search platform',
-    headline: 'A storefront that earns trust quietly.',
-    outcome:
-      'Premium buyer experience with live MLS inventory inside the brand, so buyers never get bounced to a generic portal.',
-    statValue: '6 markets',
-    statDesc:
-      'MLS-synced search across Tampa Bay, from downtown St. Pete to the Gulf beaches.',
-    image: '/case-studies/vm-homes/hero.webp',
-    imageHeight: 1000,
-    imageAlt: 'VM Homes property search',
-  },
-] as const
+export { studies }
 
 export const solutions = [
   {
@@ -132,11 +74,12 @@ function StudyRow({
   const imageFirst = i % 2 === 1
   return (
     <section
+      id={study.slug}
       data-testid="study-row"
-      className={i % 2 === 1 ? surfaces.card : surfaces.page}
+      className={`scroll-mt-24 ${i % 2 === 1 ? surfaces.card : surfaces.page}`}
     >
       <div
-        className={`${sectionInner} grid grid-cols-1 gap-10 min-[1024px]:gap-[72px] items-center ${
+        className={`${sectionInner} grid grid-cols-1 gap-6 min-[1024px]:gap-[72px] items-center ${
           imageFirst
             ? 'min-[1024px]:grid-cols-[minmax(0,1fr)_520px]'
             : 'min-[1024px]:grid-cols-[520px_minmax(0,1fr)]'
@@ -198,7 +141,7 @@ function ClientsIndex() {
       />
 
       {/* ── Hero ── */}
-      <section className="relative pt-10 min-[768px]:pt-[120px] pb-[72px] md:pb-[88px] px-5 md:px-12 xl:px-20">
+      <section className="relative pt-10 min-[768px]:pt-[120px] pb-10 md:pb-14 px-5 md:px-12 xl:px-20">
         <div className="max-w-[1280px] mx-auto">
           <Eyebrow className="animate-fade-in-up mb-8">Client work</Eyebrow>
           <h1
@@ -209,12 +152,29 @@ function ClientsIndex() {
             <span className="italic text-gold-text">earned their place.</span>
           </h1>
           <p
-            className={`animate-fade-in-up mt-8 max-w-[680px] ${leadClass}`}
+            className={`animate-fade-in-up mt-4 max-w-[760px] ${leadClass}`}
             style={{ animationDelay: '180ms' }}
           >
-            Construction, consumer software, sports tech, real estate. Every
-            engagement began with a diagnostic; every build was scoped to the
-            friction we found. Four we can show in full. The rest run under NDA.
+            <span className="grid grid-cols-2 gap-x-4 md:flex md:gap-5 lg:gap-7 text-base md:text-lg lg:text-xl">
+              {studies.map((study) => (
+                <Link
+                  key={study.slug}
+                  to="/clients/$slug"
+                  params={{ slug: study.slug }}
+                  aria-label={`${study.sector} — ${study.name}`}
+                  className="inline-flex min-h-11 items-center text-gold-text underline underline-offset-4 decoration-gold/60 hover:decoration-current"
+                >
+                  {study.sector}
+                  <span aria-hidden="true" className="ml-2 hidden md:inline">
+                    →
+                  </span>
+                </Link>
+              ))}
+            </span>
+            <span className="block mt-2">
+              Each started with a diagnostic. Four we can show in full. The rest
+              run under NDA.
+            </span>
           </p>
         </div>
       </section>

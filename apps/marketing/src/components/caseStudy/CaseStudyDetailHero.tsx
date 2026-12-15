@@ -10,7 +10,7 @@ interface CaseStudyDetailHeroProps {
 }
 
 /**
- * Detail-page hero: breadcrumb, eyebrow, headline, intro and the customer's
+ * Detail-page hero: return link, eyebrow, headline, intro and the customer's
  * hero image, then the client endorsement (`heroQuote`) with a link down to
  * the full letter, so the proof sits in the first screen.
  *
@@ -21,71 +21,70 @@ export function CaseStudyDetailHero({ study }: CaseStudyDetailHeroProps) {
   const headline = study.detailHeadline ?? study.hero.tagline
   const intro = study.detailBody ?? study.elevatorPitch ?? study.summary.problem
   const image = study.hero.image
-  const eyebrowExtras = [study.region, study.atAGlance.engagementYear].filter(
-    Boolean,
-  )
   const attribution = study.testimonial?.attribution
   const quote = attribution ? study.heroQuote : undefined
 
   return (
-    <section className="relative z-10 px-6 md:px-12 pt-10 md:pt-[88px] pb-12 md:pb-[72px]">
+    <section className="relative z-10 px-6 md:px-12 pt-10 md:pt-20 pb-12 md:pb-[72px]">
       <div className="max-w-7xl mx-auto">
-        <Reveal
-          className={`-mt-3.5 mb-2.5 md:mb-[42px] flex items-center justify-between gap-4 ${label}`}
+        <div
+          className={`-mt-3.5 mb-2 md:mb-8 flex items-center justify-between gap-3 ${label}`}
         >
-          <nav
-            className="hidden md:block text-ink-muted"
-            aria-label="Breadcrumb"
-          >
+          <nav aria-label="Breadcrumb" className="flex items-center gap-3">
             <Link
               to="/clients"
-              className={`inline-flex min-h-[44px] items-center hover:text-gold-text transition-colors`}
+              hash={study.slug}
+              className="inline-flex min-h-11 items-center gap-2 text-ink-sub hover:text-gold-text"
             >
-              Clients
+              <span aria-hidden="true">←</span> Client Work
             </Link>
-            <span className="mx-2">/</span>
-            <span className="text-ink">{study.name}</span>
-          </nav>
-          <Link
-            to="/clients"
-            className="inline-flex min-h-[44px] items-center text-ink-sub md:text-ink-muted hover:text-gold-text transition-colors"
-          >
-            <span className="md:hidden" aria-hidden="true">
-              ←{' '}
+            <span className="hidden md:inline" aria-hidden="true">
+              /
             </span>
-            All client stories
-          </Link>
-        </Reveal>
+            <span className="hidden md:inline text-ink" aria-current="page">
+              {study.name}
+            </span>
+          </nav>
+          {study.atAGlance.metrics?.length ? (
+            <a
+              href="#outcomes"
+              className="inline-flex min-h-11 items-center gap-2 text-gold-text hover:underline"
+            >
+              What changed <span aria-hidden="true">↓</span>
+            </a>
+          ) : null}
+        </div>
 
         <div className="flex flex-col lg:flex-row gap-6 lg:gap-[72px] lg:items-center">
-          <div className="flex-1 min-w-0 flex flex-col gap-6 md:gap-7">
+          <div className="flex-1 min-w-0 flex flex-col gap-4 md:gap-6">
             <Reveal delay={40}>
               <p className={`text-gold-text ${label}`}>
-                {study.industry}
-                {eyebrowExtras.map((extra) => (
-                  <span key={extra} className="hidden md:inline">
-                    <span className="mx-3" aria-hidden="true">
-                      ·
-                    </span>
-                    {extra}
-                  </span>
-                ))}
+                <span className="md:hidden">{study.name}</span>
+                <span className="hidden md:inline">
+                  {[
+                    study.industry,
+                    study.region,
+                    study.atAGlance.engagementYear,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
               </p>
             </Reveal>
             <Reveal delay={80}>
-              <h1 className="font-serif text-ink-em text-[44px] leading-[46px] lg:text-[72px] lg:leading-[76px]">
+              <h1 className="font-serif text-ink-em text-[40px] leading-[42px] lg:text-[68px] lg:leading-[72px] text-balance">
                 {headline}
               </h1>
             </Reveal>
             <Reveal delay={160}>
-              <p className="max-w-[600px] text-ink-sub text-lg leading-[30px] md:text-[21px] md:leading-[34px] md:font-light">
+              <p className="max-w-[600px] text-ink-sub text-[17px] leading-7 md:text-[21px] md:leading-[34px] md:font-light">
                 {intro}
               </p>
             </Reveal>
           </div>
 
           {image ? (
-            <Reveal delay={240} className="lg:w-[560px] lg:shrink-0">
+            <Reveal delay={240} className="lg:w-[46%] lg:shrink-0">
               <img
                 src={image.src}
                 alt={image.alt}

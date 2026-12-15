@@ -7,30 +7,30 @@ interface CaseStudyOutcomesProps {
 }
 
 /**
- * "What changed" band: one card per metric. A delta metric reads as
+ * "What changed" band: one row per metric on phones. A delta metric reads as
  * "Before: <from>" over a large <to>; a flat metric shows its value.
  */
 export function CaseStudyOutcomes({ metrics }: CaseStudyOutcomesProps) {
   return (
     <section
+      id="outcomes"
       aria-labelledby="outcomes-heading"
-      className="relative z-10 px-6 md:px-12 pt-10 pb-12 md:pt-14 md:pb-20 border-t border-line-faint"
+      className="relative z-10 px-6 md:px-12 scroll-mt-24 pt-6 pb-8 md:pt-10 md:pb-16 border-t border-line-faint"
     >
       <div className="max-w-7xl mx-auto">
         <h2
           id="outcomes-heading"
-          className={`mb-4 md:mb-7 text-ink-muted ${label}`}
+          className={`mb-2 md:mb-5 text-ink-muted ${label}`}
         >
           What changed
         </h2>
-        <Reveal className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+        <Reveal className="grid grid-cols-1 lg:grid-cols-3 lg:gap-6">
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className="h-full flex flex-col gap-2.5 md:gap-3.5 border border-line-faint bg-card px-5 pt-5 pb-6 md:px-8 md:pt-7 md:pb-8"
+              className="min-w-0 flex flex-col gap-2 lg:gap-3.5 border-t border-line py-5 lg:py-7"
             >
-              <span className="block h-0.5 w-8 bg-gold" aria-hidden="true" />
-              <h3 className={`text-ink-muted ${label}`}>{metric.label}</h3>
+              <h3 className={`text-gold-text ${label}`}>{metric.label}</h3>
               {metric.from && metric.to ? (
                 <p className="text-[15px] leading-6 text-ink-muted">
                   <span className="text-ink-sub">Before:</span> {metric.from}

@@ -45,6 +45,7 @@ export function ProcessPhaseBlock({
   return (
     <section
       id={`phase-${number}`}
+      aria-labelledby={`phase-title-${number}`}
       className={`${surfaces[surface]} scroll-mt-24`}
     >
       <div
@@ -53,12 +54,15 @@ export function ProcessPhaseBlock({
         <Reveal>
           <span
             aria-hidden="true"
-            className="font-serif text-[clamp(72px,8vw,112px)] leading-[0.95] text-ghost block"
+            className="font-serif text-[clamp(72px,8vw,112px)] leading-[0.95] text-ink-muted block"
           >
             {number}
           </span>
           <p className={`mt-2.5 ${monoGold}`}>{label}</p>
-          <h2 className="font-serif text-[clamp(32px,3.4vw,40px)] leading-[1.15] mt-2.5">
+          <h2
+            id={`phase-title-${number}`}
+            className="font-serif text-[clamp(32px,3.4vw,40px)] leading-[1.15] mt-2.5"
+          >
             <span className="sr-only">Phase {number}: </span>
             {title}
           </h2>

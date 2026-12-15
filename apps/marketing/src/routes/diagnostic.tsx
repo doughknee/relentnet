@@ -74,7 +74,7 @@ function DeliverableList() {
               aria-expanded={isOpen}
               aria-controls={panelId}
               onClick={() => setOpen(isOpen ? null : i)}
-              className="group flex w-full cursor-pointer items-baseline gap-[18px] py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              className="group flex scroll-mt-24 w-full cursor-pointer items-baseline gap-[18px] py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               <span className="w-7 shrink-0 font-serif italic text-[17px] text-gold-text">
                 {romans[i]}

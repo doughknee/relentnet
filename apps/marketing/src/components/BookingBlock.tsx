@@ -73,8 +73,9 @@ export function BookingBlock({ founder, mailto }: BookingBlockProps) {
   return (
     <aside
       id="book"
+      aria-label="Book a call or contact us"
       data-testid={handle ? 'booking-calendar' : 'booking-fallback'}
-      className="scroll-mt-28 border border-line bg-card p-6 md:p-8"
+      className="scroll-mt-24 min-w-0 [overflow-wrap:anywhere] border border-line bg-card p-5 md:p-8"
     >
       {handle ? (
         <>

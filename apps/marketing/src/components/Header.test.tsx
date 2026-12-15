@@ -12,6 +12,7 @@ import {
 import { ThemeContext } from '@/hooks/useTheme'
 
 vi.mock('@tanstack/react-router', () => ({
+  useLocation: () => false,
   Link: ({
     to,
     children,

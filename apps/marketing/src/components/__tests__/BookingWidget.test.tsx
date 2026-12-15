@@ -418,3 +418,54 @@ describe('BookingWidget Change time, later slot and in-flight booking', () => {
     expect(screen.getByRole('button', { name: 'Change time' })).toBeDisabled()
   })
 })
+
+describe('Calendar recovery', () => {
+  it('retries a failed calendar read without submitting a booking', async () => {
+    let offline = true
+    const fn = mockApi({
+      get: () => (offline ? json(503, {}) : json(200, settings)),
+    })
+    renderWidget()
+    const retry = await screen.findByRole('button', { name: 'Retry calendar' })
+    offline = false
+    await userEvent.click(retry)
+    expect(
+      await screen.findByRole('button', { name: '9:00 AM' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: settings.title })).toHaveFocus()
+    expect(fn.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(
+      false,
+    )
+  })
+
+  it('recovers from malformed slots for just the chosen length', async () => {
+    let broken = true
+    const fn = mockApi({
+      slots: (url) =>
+        json(200, {
+          slots: url.endsWith('=30') ? slots30 : broken ? ['2024'] : slots60,
+        }),
+    })
+    renderWidget()
+    await userEvent.click(await screen.findByRole('button', { name: '60 min' }))
+    const retry = await screen.findByRole('button', { name: 'Retry times' })
+    broken = false
+    await userEvent.click(retry)
+    expect(
+      await screen.findByRole('button', { name: '10:00 AM' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: settings.title })).toHaveFocus()
+    expect(calls(fn, 'length=30')).toHaveLength(1)
+    expect(calls(fn, 'length=60')).toHaveLength(2)
+  })
+
+  it('labels the UTC fallback before showing times for an unsupported zone', async () => {
+    mockApi()
+    render(<BookingWidget fallback={fallback} timeZone="Invalid/Zone" />)
+    const clock = await screen.findByRole('button', { name: '2:00 PM' })
+    expect(
+      screen.getByText('Times shown in UTC').compareDocumentPosition(clock) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+})

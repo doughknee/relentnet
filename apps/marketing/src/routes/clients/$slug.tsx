@@ -39,7 +39,7 @@ function ClientDetail() {
   const { metrics, stack, stackScope } = study.atAGlance
 
   return (
-    <article className="min-h-screen">
+    <article key={study.slug} className="min-h-screen">
       <CaseStudyDetailHero study={study} />
       {metrics?.length ? <CaseStudyOutcomes metrics={metrics} /> : null}
       <CaseStudyStoryLayout study={study} />

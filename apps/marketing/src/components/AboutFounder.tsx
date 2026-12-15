@@ -22,7 +22,7 @@ const monoLabel =
 /** One fact about a founder (Row/Spec). Callers pass only facts they hold. */
 function Spec({ label, value, href }: SpecRow) {
   return (
-    <div className="grid grid-cols-[110px_minmax(0,1fr)] min-[560px]:grid-cols-[150px_minmax(0,1fr)] gap-x-6 border-b border-line py-3.5">
+    <div className="grid grid-cols-[110px_minmax(0,1fr)] min-[560px]:grid-cols-[150px_minmax(0,1fr)] gap-x-3 sm:gap-x-6 border-b border-line py-3.5">
       <dt className={`${monoLabel} text-ink-muted pt-[7px]`}>{label}</dt>
       <dd className="text-[18px] leading-[30px] text-ink-em break-words">
         {href ? (
@@ -90,6 +90,7 @@ export function AboutFounder({
 
   return (
     <section
+      aria-labelledby={`founder-${first}`}
       data-testid={`about-founder-${first.toLowerCase()}`}
       className={`border-t border-line ${className}`}
     >
@@ -118,12 +119,18 @@ export function AboutFounder({
             </figure>
           </Reveal>
         )}
-        <Reveal delay={80} className="flex-1 min-w-0 max-w-[820px]">
+        <Reveal
+          delay={80}
+          className="w-full min-[1024px]:flex-1 min-w-0 max-w-[820px]"
+        >
           <div className="flex flex-col gap-5">
             <Eyebrow>
               {person.role} · {person.city}
             </Eyebrow>
-            <h2 className="font-serif text-[44px] min-[1024px]:text-[56px] leading-[46px] min-[1024px]:leading-[60px] text-ink-em">
+            <h2
+              id={`founder-${first}`}
+              className="font-serif text-[44px] min-[1024px]:text-[56px] leading-[46px] min-[1024px]:leading-[60px] text-ink-em"
+            >
               {person.name}
             </h2>
             <p className="text-[18px] min-[1024px]:text-[21px] font-light leading-[30px] min-[1024px]:leading-[34px] text-ink-em">

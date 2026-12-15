@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { motion, useScroll } from 'motion/react'
 
@@ -36,6 +36,15 @@ function ScrollProgress() {
 }
 
 export function Header() {
+  // A non-exact router match would announce the index as the current page.
+  const inClientStory = useLocation({
+    select: ({ pathname }) => /^\/clients\/[^/]+\/?$/.test(pathname),
+  })
+  const currentSection = {
+    className: activeLinkClasses,
+    'aria-current': true,
+    'data-status': 'active',
+  } as const
   const [isOpen, setIsOpen] = useState(false)
   const panelId = useId()
   const navRef = useRef<HTMLElement>(null)
@@ -128,7 +137,12 @@ export function Header() {
               to={item.to}
               className={linkClasses}
               activeProps={{ className: activeLinkClasses }}
-              activeOptions={{ exact: true }}
+              activeOptions={{ exact: true, includeSearch: false }}
+              inactiveProps={
+                item.to === '/clients' && inClientStory
+                  ? currentSection
+                  : undefined
+              }
             >
               {item.label}
             </Link>
@@ -183,7 +197,12 @@ export function Header() {
                 onClick={close}
                 className={`${linkClasses} py-4 border-b border-line-faint`}
                 activeProps={{ className: activeLinkClasses }}
-                activeOptions={{ exact: true }}
+                activeOptions={{ exact: true, includeSearch: false }}
+                inactiveProps={
+                  item.to === '/clients' && inClientStory
+                    ? currentSection
+                    : undefined
+                }
               >
                 {item.label}
               </Link>

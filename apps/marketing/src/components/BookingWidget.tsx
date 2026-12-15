@@ -49,7 +49,27 @@ const inputClass = `block w-full border border-line bg-inset px-3.5 py-3 text-ba
 const phoneHref = () =>
   `tel:${siteConfig.contact.phoneFormatted.replace(/[^+\d]/g, '')}`
 
-const visitorZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+function bookingZone(zone?: string) {
+  try {
+    return (
+      new Intl.DateTimeFormat(locale, { timeZone: zone }).resolvedOptions()
+        .timeZone || 'UTC'
+    )
+  } catch {
+    // Some embedded browsers supply a zone Intl cannot format.
+    return 'UTC'
+  }
+}
+
+function isTimestamp(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(
+      value,
+    ) &&
+    Number.isFinite(Date.parse(value))
+  )
+}
 
 /** Fetch with a deadline: a request that never answers must not leave a
  *  spinner up forever. */
@@ -95,7 +115,7 @@ function isSettings(v: unknown): v is PageSettings {
     typeof s.intro === 'string' &&
     Array.isArray(s.lengths) &&
     s.lengths.length > 0 &&
-    s.lengths.every((n) => typeof n === 'number')
+    s.lengths.every((n) => Number.isSafeInteger(n) && n > 0)
   )
 }
 
@@ -103,7 +123,7 @@ function isConfirmation(v: unknown): v is Confirmation {
   const c = v as Partial<Confirmation> | null
   return (
     !!c &&
-    typeof c.start === 'string' &&
+    isTimestamp(c.start) &&
     typeof c.minutes === 'number' &&
     typeof c.link === 'string' &&
     typeof c.manageUrl === 'string'
@@ -241,6 +261,50 @@ function NoticeLine({ notice }: { notice: Notice }) {
   )
 }
 
+interface RetryProps {
+  message: string
+  label: string
+  onRetry: () => void
+}
+
+/** Only failed reads have a retry. A timed-out booking might still succeed. */
+function RetryCalendar({ message, label, onRetry }: RetryProps) {
+  return (
+    <div
+      data-testid="booking-failed"
+      className="mt-4 border-t border-line pt-4"
+    >
+      <p role="alert" className="text-base text-ink">
+        {message}
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <button
+          type="button"
+          onClick={onRetry}
+          className={`min-h-11 px-5 bg-gold text-gold-ink text-xs uppercase tracking-[0.12em] hover:bg-ink-em hover:text-page ${focusRing}`}
+        >
+          {label}
+        </button>
+        <a
+          href={siteConfig.contact.booking.page}
+          className={`inline-flex items-center min-h-11 ${textLink}`}
+        >
+          Open booking page →
+        </a>
+      </div>
+      <p className="mt-2 text-base text-ink-sub">
+        Or email{' '}
+        <a
+          href={`mailto:${siteConfig.contact.email}`}
+          className={`inline-flex items-center min-h-11 ${textLink}`}
+        >
+          {siteConfig.contact.email}
+        </a>
+      </p>
+    </div>
+  )
+}
+
 interface BookingWidgetProps {
   /** Shown instead of the booking UI when hq says the page is off (404). */
   fallback: ReactNode
@@ -256,10 +320,14 @@ interface BookingWidgetProps {
 export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   const { api, handle } = siteConfig.contact.booking
   const base = `${api}/${handle}`
-  const zone = timeZone ?? visitorZone()
+  const zone = bookingZone(timeZone)
   const uid = useId()
 
   const [phase, setPhase] = useState<Phase>('idle')
+  const [attempt, setAttempt] = useState(0)
+  const [slotErrors, setSlotErrors] = useState<
+    Record<number, string | undefined>
+  >({})
   const [failure, setFailure] = useState<string | undefined>()
   const [settings, setSettings] = useState<PageSettings | null>(null)
   const [length, setLength] = useState<number | null>(null)
@@ -279,6 +347,23 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   const [isPosting, setIsPosting] = useState(false)
   const [booked, setBooked] = useState<Confirmation | null>(null)
   const [bookedEmail, setBookedEmail] = useState('')
+
+  const retryHeading = useRef<HTMLHeadingElement>(null)
+  const retrying = useRef(false)
+  // Restore the keyboard position after a retry replaces its button.
+  // Leave focus alone if the visitor moved on while the request ran.
+  const waitingForTimes =
+    length !== null && !(length in slotsByLength) && !slotErrors[length]
+  useEffect(() => {
+    if (
+      !retrying.current ||
+      phase === 'loading' ||
+      (phase === 'ready' && waitingForTimes)
+    )
+      return
+    retrying.current = false
+    if (document.activeElement === document.body) retryHeading.current?.focus()
+  }, [phase, waitingForTimes])
 
   const formHeading = useRef<HTMLHeadingElement>(null)
   const doneHeading = useRef<HTMLHeadingElement>(null)
@@ -300,6 +385,15 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   async function loadSlots(len: number, force = false) {
     if (!force && requested.current.has(len)) return
     requested.current.add(len)
+    function unavailable(message?: string) {
+      if (!isAlive()) return
+      requested.current.delete(len)
+      setSlotErrors((prev) => ({
+        ...prev,
+        [len]: message || 'We could not load these times.',
+      }))
+    }
+    setSlotErrors((prev) => ({ ...prev, [len]: undefined }))
     try {
       const res = await request(
         await getFetch(),
@@ -309,12 +403,9 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
       )
       if (!alive.current) return
       if (res.status === 404) return setPhase('notfound')
-      if (!res.ok) return fail((await readError(res))?.message)
+      if (!res.ok) return unavailable((await readError(res))?.message)
       const body = (await res.json()) as { slots?: unknown }
-      if (
-        !Array.isArray(body.slots) ||
-        !body.slots.every((s) => typeof s === 'string')
-      ) {
+      if (!Array.isArray(body.slots) || !body.slots.every(isTimestamp)) {
         throw new Error('bad slots')
       }
       if (isAlive()) {
@@ -324,14 +415,15 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
         }))
       }
     } catch {
-      requested.current.delete(len)
-      fail()
+      unavailable()
     }
   }
 
   useEffect(() => {
     alive.current = true
     setPhase('loading')
+    let cancelled = false
+    const isCancelled = () => cancelled
     void (async () => {
       try {
         const res = await request(
@@ -340,30 +432,37 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
           undefined,
           READ_TIMEOUT_MS,
         )
-        if (!alive.current) return
+        if (isCancelled()) return
         if (res.status === 404) return setPhase('notfound')
         if (!res.ok) return fail((await readError(res))?.message)
         const body: unknown = await res.json()
         if (!isSettings(body)) throw new Error('bad settings')
-        if (!isAlive()) return
+        if (isCancelled()) return
         setSettings(body)
         setLength(body.lengths[0])
         void loadSlots(body.lengths[0])
       } catch {
-        fail()
+        if (!isCancelled()) fail()
       }
     })()
     return () => {
+      cancelled = true
       alive.current = false
     }
-    // Runs once per mount; loadSlots and getFetch only read refs and `base`.
-  }, [])
+    // Runs on mount and explicit settings retries; loadSlots and getFetch only read refs and `base`.
+  }, [attempt])
 
   // The spinner shows until settings and the first slots are both in.
   const firstSlots = length === null ? undefined : slotsByLength[length]
   useEffect(() => {
-    if (phase === 'loading' && settings && firstSlots) setPhase('ready')
-  }, [phase, settings, firstSlots])
+    if (
+      phase === 'loading' &&
+      settings &&
+      length !== null &&
+      (firstSlots || slotErrors[length])
+    )
+      setPhase('ready')
+  }, [phase, settings, firstSlots, length, slotErrors])
 
   useEffect(() => {
     if (step === 'form') formHeading.current?.focus()
@@ -431,6 +530,12 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
         setPickNotice({ message: err.message })
         setPicked(null)
         setStep('pick')
+        // Do not offer the taken time while the replacement list is pending.
+        setSlotsByLength((prev) => {
+          const fresh = { ...prev }
+          delete fresh[length]
+          return fresh
+        })
         void loadSlots(length, true)
         return
       }
@@ -453,14 +558,21 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   if (phase === 'notfound') return <>{fallback}</>
   if (phase === 'failed') {
     return (
-      <div data-testid="booking-failed">
-        <h2 className="font-serif text-[28px] leading-tight">Book a call</h2>
-        <NoticeLine
-          notice={{
-            message:
-              failure ?? 'We could not load times here, so book another way.',
-            page: true,
-            email: true,
+      <div>
+        <h2
+          ref={retryHeading}
+          tabIndex={-1}
+          className="scroll-mt-24 font-serif text-[28px] leading-tight"
+        >
+          Book a call
+        </h2>
+        <RetryCalendar
+          message={failure || 'We could not load the calendar.'}
+          label="Retry calendar"
+          onRetry={() => {
+            retrying.current = true
+            setPhase('loading')
+            setAttempt((n) => n + 1)
           }}
         />
       </div>
@@ -470,6 +582,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
     return <Spinner label="Loading available times" />
   }
 
+  const slotError = slotErrors[length]
   const days = groupByDay(slotsByLength[length] ?? [], zone)
   const activeDay = days.find((d) => d.key === day) ?? days.at(0)
 
@@ -526,7 +639,13 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
   return (
     <div data-testid="booking-live">
       {stepAnnouncer}
-      <h2 className="font-serif text-[28px] leading-tight">{settings.title}</h2>
+      <h2
+        ref={retryHeading}
+        tabIndex={-1}
+        className="scroll-mt-24 font-serif text-[28px] leading-tight"
+      >
+        {settings.title}
+      </h2>
       <p className="mt-3 text-base font-light leading-6 text-ink-sub">
         {settings.intro}
       </p>
@@ -631,12 +750,12 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
           </button>
         </form>
       ) : (
-        <div className="mt-6 border border-line p-4 min-[480px]:p-5">
+        <div className="mt-4 border-t border-line pt-4">
           {settings.lengths.length > 1 && (
             <div
               role="group"
               aria-label="Call length"
-              className="mb-5 flex flex-wrap gap-2"
+              className="mb-3 flex flex-wrap gap-2"
             >
               {settings.lengths.map((len) => (
                 <button
@@ -662,7 +781,16 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
             </div>
           )}
 
-          {!(length in slotsByLength) ? (
+          {slotError ? (
+            <RetryCalendar
+              message={slotError}
+              label="Retry times"
+              onRetry={() => {
+                retrying.current = true
+                void loadSlots(length)
+              }}
+            />
+          ) : !(length in slotsByLength) ? (
             <Spinner label="Loading available times" />
           ) : days.length === 0 ? (
             <p className="py-4 text-base text-ink-sub">
@@ -674,6 +802,7 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
             </p>
           ) : (
             <>
+              <p className="mb-3 text-sm text-ink-sub">Times shown in {zone}</p>
               <div
                 role="group"
                 aria-label="Pick a day"
@@ -732,9 +861,6 @@ export function BookingWidget({ fallback, timeZone }: BookingWidgetProps) {
                   ))}
                 </div>
               )}
-              <p className={`mt-4 ${mono} normal-case tracking-[0.1em]`}>
-                Times shown in {zone}
-              </p>
             </>
           )}
         </div>

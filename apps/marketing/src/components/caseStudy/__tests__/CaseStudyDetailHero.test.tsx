@@ -5,7 +5,10 @@ import {
   createRouter,
 } from '@tanstack/react-router'
 import { describe, expect, it } from 'vitest'
+import { CaseStudyStoryLayout } from '../CaseStudyStoryLayout'
 
+import { CaseStudyReadMore } from '../CaseStudyReadMore'
+import { CaseStudyOutcomes } from '../CaseStudyOutcomes'
 import { CaseStudyDetailHero } from '../CaseStudyDetailHero'
 import { caseStudies } from '@/data/caseStudies'
 import { routeTree } from '@/routeTree.gen'
@@ -64,4 +67,38 @@ describe('CaseStudyDetailHero', () => {
       screen.queryByRole('link', { name: /read the full letter/i }),
     ).toBeNull()
   })
+})
+
+it('returns to the matching row, links outcomes to the diagnostic, and continues in index order', () => {
+  const study = caseStudies.find((s) => s.slug === 'cambridge-building-group')!
+  renderWithRouter(
+    <>
+      <CaseStudyDetailHero study={study} />
+      <CaseStudyOutcomes metrics={study.atAGlance.metrics!} />
+      <CaseStudyStoryLayout study={study} />
+      <CaseStudyReadMore currentSlug={study.slug} />
+    </>,
+  )
+  expect(screen.getByRole('link', { name: 'Client Work' })).toHaveAttribute(
+    'href',
+    `/clients#${study.slug}`,
+  )
+  expect(screen.getByRole('link', { name: 'What changed' })).toHaveAttribute(
+    'href',
+    '#outcomes',
+  )
+  const links = screen.getAllByRole('link', { name: /See the Diagnostic/ })
+  expect(links).toHaveLength(2)
+  for (const link of links) {
+    expect(link).toHaveAttribute('href', '/diagnostic')
+    expect(link.closest('aside')).toHaveClass('sticky')
+  }
+  expect(screen.getByRole('link', { name: /Next story/ })).toHaveAttribute(
+    'href',
+    '/clients/scrollr',
+  )
+  expect(screen.getByRole('link', { name: /Previous story/ })).toHaveAttribute(
+    'href',
+    '/clients/vm-homes',
+  )
 })
