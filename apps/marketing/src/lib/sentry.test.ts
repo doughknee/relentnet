@@ -2,11 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as Sentry from '@sentry/react'
 import { notFound, redirect } from '@tanstack/react-router'
 
-import { ignoreErrors, scrubEvent } from '../../../proposals/shared/sentry.ts'
+import { ignoreErrors, scrubEvent } from './sentryPrivacy'
 import { initClientSentry } from './sentry'
 
-// Scrubbing and noise rules are tested with their source in
-// apps/proposals/shared/sentry.test.ts; this covers marketing's wiring.
 vi.mock('@sentry/react', () => ({
   init: vi.fn(),
   captureReactException: vi.fn(),
